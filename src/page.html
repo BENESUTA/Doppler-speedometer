@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドップラー速度計</title>
+<meta name="description" content="音の高さのわずかなずれ（ドップラー効果）から、音源やマイクが動く速さと距離を測るブラウザ用ツール。">
+<!--ICONS-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Instrument+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/*CSS*/
+html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap top">
+<div><h1>ドップラー速度計</h1>
+<p class="lead" data-l="ja">近づく音は高く、遠ざかる音は低く聞こえます（ドップラー効果）。そのわずかな高さのずれを、倍音うなり周波数計（Tuner-v2）と同じ「複素うなり」の方法で 1000 分の 1 Hz 以下まで読み取り、音源やマイクが動く速さを測ります。歩く速さはもちろん、手でゆっくり動かす程度の速さや、数 mm の移動まで分かります。</p>
+<p class="lead" data-l="en">An approaching sound is heard higher and a receding one lower (the Doppler effect). This page reads that tiny pitch shift to better than a thousandth of a hertz, with the same "complex beat" method as the Harmonic Beat Frequency Meter (Tuner-v2), and turns it into the speed of the sound source or of the microphone. Walking speed is easy; even a hand moving slowly, or a movement of a few millimetres, shows up.</p></div>
+<div class="hlinks"><a class="hlink" href="#how">仕組み</a><button type="button" id="lang" class="lang" data-dyn>English</button></div>
+</header>
+
+<div class="bar"><div class="wrap">
+  <div class="seg" role="radiogroup" aria-label="入力">
+    <input type="radio" name="src" id="src-gen" value="gen" checked><label for="src-gen">テスト信号</label>
+    <input type="radio" name="src" id="src-mic" value="mic"><label for="src-mic">マイク</label>
+    <input type="radio" name="src" id="src-file" value="file"><label for="src-file">音声ファイル</label>
+  </div>
+  <button id="go" data-dyn class="go" type="button">停止</button>
+  <div class="info"><span class="stat" id="st" data-dyn aria-live="polite">準備中</span><span class="mini" id="mini" data-dyn>--<small>m/s</small></span></div>
+</div></div>
+
+<main>
+<section class="wrap modebar">
+  <div class="seg modes" role="radiogroup" aria-label="測り方">
+    <input type="radio" name="mode" id="mode-ref" value="ref" checked><label for="mode-ref">近づく・遠ざかる<small>止まった状態で基準を測ってから動かす</small></label>
+    <input type="radio" name="mode" id="mode-pass" value="pass"><label for="mode-pass">すれ違い<small>通り過ぎる音のカーブから速さを出す</small></label>
+  </div>
+</section>
+
+<section class="wrap first">
+  <div>
+    <div class="read" id="read-ref">
+      <div class="lab">視線方向の速さ<span>（近づく向きが＋）</span></div>
+      <div class="big"><span id="vv" data-dyn>--</span><small id="vu" data-dyn>m/s</small></div>
+      <div class="pm" id="vs" data-dyn>基準を測ると表示します</div>
+      <div class="dir" id="vd" aria-live="off"><i id="vd-i"></i><span id="vd-t" data-dyn></span></div>
+      <dl class="kv">
+        <div><dt>動いた距離</dt><dd id="k-x" data-dyn>-</dd></div>
+        <div><dt>基準 f₀</dt><dd id="k-f0" data-dyn>-</dd></div>
+        <div><dt>いまの f</dt><dd id="k-f" data-dyn>-</dd></div>
+        <div><dt>f のずれ</dt><dd id="k-df" data-dyn>-</dd></div>
+        <div><dt>音速 c</dt><dd id="k-c" data-dyn>-</dd></div>
+        <div><dt>倍音</dt><dd id="k-n" data-dyn>-</dd></div>
+      </dl>
+      <div class="calrow"><button type="button" id="cal" data-dyn>静止して基準を測る</button><button type="button" id="zero" class="sec2" data-dyn>距離を 0 に</button></div>
+      <div class="bar2" aria-hidden="true"><b id="calbar"></b></div>
+      <p class="calmsg" id="calmsg" data-dyn></p>
+    </div>
+    <div class="read hide" id="read-pass">
+      <div class="lab">通過した速さ<span id="p-when" data-dyn></span></div>
+      <div class="big"><span id="pv" data-dyn>--</span><small id="pu" data-dyn>km/h</small></div>
+      <div class="pm" id="ps" data-dyn>通過を待っています</div>
+      <dl class="kv">
+        <div><dt>最接近距離</dt><dd id="p-d" data-dyn>-</dd></div>
+        <div><dt>元の周波数 f₀</dt><dd id="p-f0" data-dyn>-</dd></div>
+        <div><dt>近づく音</dt><dd id="p-fa" data-dyn>-</dd></div>
+        <div><dt>遠ざかる音</dt><dd id="p-fr" data-dyn>-</dd></div>
+        <div><dt>いまの周波数</dt><dd id="p-f" data-dyn>-</dd></div>
+        <div><dt>音速 c</dt><dd id="p-c" data-dyn>-</dd></div>
+      </dl>
+      <div class="calrow"><button type="button" id="p-now" data-dyn>いまの記録で解析</button><button type="button" id="p-clr" class="sec2" data-dyn>記録を消す</button></div>
+      <p class="calmsg" id="pmsg" data-dyn></p>
+    </div>
+    <div class="cmp" id="truth">
+      <div><span id="tv-l" data-dyn>テスト信号の真の値</span><b id="tv" data-dyn>--</b><i id="te" data-dyn></i></div>
+    </div>
+  </div>
+  <details class="sec figwrap" id="d-main" open>
+    <summary><h2 id="main-h" data-dyn>速さの推移</h2><span class="sub" id="main-sub" data-dyn>直近20秒</span></summary>
+    <div class="fig grow" id="mf"><canvas id="mc" role="img" aria-label="測定値の推移"></canvas></div>
+    <p class="cap capv" id="main-v" data-dyn></p>
+    <p class="cap" id="main-cap" data-dyn></p>
+  </details>
+</section>
+
+<section class="wrap band fold" id="controls">
+  <div class="foldbar"><span>各項目は見出しを押すと開閉できます</span><button type="button" id="open-all">すべて開く</button><button type="button" id="close-all">すべて閉じる</button></div>
+  <div class="cols">
+  <details class="sec panel" id="d-src" open>
+    <summary><h2 id="src-h" data-dyn>テスト信号</h2><span class="sub">入力の条件</span></summary>
+    <div id="p-gen">
+      <div id="g-ref">
+        <div class="fields">
+          <label class="wide">動き<select id="g-mo">
+            <option value="hand" selected>手でゆっくり往復（±25 cm・3 秒）</option>
+            <option value="walk">歩いて近づき、戻る（1.4 m/s・2 m）</option>
+            <option value="run">走って近づき、戻る（3 m/s・3 m）</option>
+            <option value="swing">大きく振る（±60 cm・1.6 秒）</option>
+          </select></label>
+          <label>周波数 (Hz)<input id="g-f" type="number" step="1" min="100" max="8000" value="1000"></label>
+          <label>倍音の数<select id="g-nh"><option>1</option><option selected>4</option><option>8</option><option>12</option></select></label>
+          <label>雑音 SNR <span class="val" id="g-snr-v" data-dyn>20 dB</span><input id="g-snr" type="range" min="-10" max="41" step="1" value="20" aria-describedby="g-snr-v"></label>
+          <label>音源の時計のずれ<select id="g-ppm"><option value="0">0 ppm</option><option value="40" selected>+40 ppm</option><option value="-150">−150 ppm</option></select></label>
+        </div>
+        <p class="msg">最初の 3 秒は止まっていて、そのあいだに自動で基準を測ります。動いているのは「測定の設定」で選んだ側（音源かこの端末）です。</p>
+      </div>
+      <div id="g-pass" class="hide">
+        <div class="fields">
+          <label>速さ (km/h)<input id="q-v" type="number" step="1" min="2" max="300" value="54"></label>
+          <label>最接近距離 (m)<input id="q-d" type="number" step="0.5" min="0.5" max="100" value="5"></label>
+          <label>周波数 (Hz)<input id="q-f" type="number" step="1" min="100" max="4000" value="400"></label>
+          <label>倍音の数<select id="q-nh"><option>1</option><option>4</option><option selected>8</option><option>12</option></select></label>
+          <label>雑音 SNR <span class="val" id="q-snr-v" data-dyn>20 dB</span><input id="q-snr" type="range" min="-10" max="41" step="1" value="20" aria-describedby="q-snr-v"></label>
+          <label>通過の間隔<select id="q-per"><option value="10">10 秒</option><option value="12" selected>12 秒</option><option value="16">16 秒</option></select></label>
+          <label class="chk"><input id="q-gr" type="checkbox">地面の反射あり</label>
+        </div>
+        <p class="msg">音を出しながら直線上を一定の速さで通り過ぎる音源を、遅れ時間まで含めて正確に合成します（距離による音の減衰も入っています）。</p>
+      </div>
+      <div class="fields" style="margin-top:12px"><label class="chk"><input id="g-mon" type="checkbox">スピーカーで鳴らす</label></div>
+    </div>
+    <div id="p-mic" class="hide">
+      <div class="fields">
+        <label class="wide">使うマイク<select id="m-dev" data-dyn></select></label>
+      </div>
+      <p class="msg">開始を押すとマイクの使用許可を求めます。許可するとマイクの名前が一覧に出ます。エコー除去・雑音抑制・自動音量はオフにして取り込みます。</p>
+      <p class="msg warn" id="mic-msg" data-dyn></p>
+    </div>
+    <div id="p-file" class="hide">
+      <div class="fields">
+        <label>音声ファイル<input id="fi" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac"></label>
+        <label class="chk"><input id="f-mon" type="checkbox">スピーカーで鳴らす</label>
+      </div>
+      <div class="drop" id="drop">ここに音声ファイルをドロップ</div>
+      <p class="msg" id="file-msg" data-dyn></p>
+    </div>
+  </details>
+  <details class="sec panel" id="d-set">
+    <summary><h2>測定の設定</h2><span class="sub">気温・動いているもの・窓・倍音・帯域</span></summary>
+    <div class="opts">
+      <div class="opt">
+        <label for="s-temp">気温 (°C)</label>
+        <div class="ctl"><input id="s-temp" type="number" step="0.5" min="-30" max="50" value="20"><span class="val" id="s-c" data-dyn></span></div>
+        <p class="help" data-l="ja">音速は気温で変わり、1 °C で約 0.18% 変わります。測った速さもちょうどその割合でずれるので、できるだけ実際の気温を入れてください。湿度の影響は 0.1〜0.3% 程度で、ここでは乾いた空気として計算します。</p>
+        <p class="help" data-l="en">The speed of sound changes with temperature, by about 0.18% per °C, and every measured speed scales with it. Enter the real air temperature if you can. Humidity adds only 0.1–0.3%; dry air is assumed here.</p>
+      </div>
+      <div class="opt">
+        <label for="s-mv">動いているもの</label>
+        <div class="ctl"><select id="s-mv"><option value="src" selected>音源</option><option value="obs">この端末（マイク）</option></select></div>
+        <p class="help" data-l="ja">ドップラー効果の式は、どちらが空気に対して動くかで少し違います。<b>音源</b>：近づく車、振った音叉、もう1台のスマホを持って歩く人など。<b>この端末</b>：止まったスピーカーに向かってこの端末を持って歩くとき。人が歩く程度の速さでは差は 0.5% 以下ですが、時速 100 km では約 8% 違います。</p>
+        <p class="help" data-l="en">The Doppler formula differs slightly depending on which one moves through the air. <b>Sound source</b>: a passing car, a swung tuning fork, someone walking with a second phone. <b>This device</b>: you walk with this device toward a fixed loudspeaker. At walking speed the difference is below 0.5%; at 100 km/h it is about 8%.</p>
+      </div>
+      <div class="opt">
+        <label for="s-W">速さを出す窓</label>
+        <div class="ctl"><select id="s-W"><option value="0.1">0.1 秒</option><option value="0.2" selected>0.2 秒</option><option value="0.5">0.5 秒</option><option value="1">1 秒</option></select></div>
+        <p class="help" data-l="ja">何秒ぶんの位相の動きから1つの速さを出すか。<b>長くする</b>：ゆっくりした動きを細かく見たいとき、雑音が多いとき。誤差は窓の長さの約1.5乗に反比例して小さくなります。<b>短くする</b>：速さがすばやく変わる動き（振る、跳ねる）を追いたいとき。</p>
+        <p class="help" data-l="en">How many seconds of phase go into one speed value. <b>Longer</b>: slow movements in fine detail, or a noisy place; the error falls roughly with the window length to the power 1.5. <b>Shorter</b>: movements whose speed changes quickly (swinging, bouncing).</p>
+      </div>
+      <div class="opt">
+        <label for="s-calT">基準を測る時間</label>
+        <div class="ctl"><select id="s-calT"><option value="1">1 秒</option><option value="2" selected>2 秒</option><option value="4">4 秒</option></select></div>
+        <p class="help" data-l="ja">「静止して基準を測る」で、止まったまま測る時間。長いほど基準が正確になり、動いた距離が時間とともにずれにくくなります。そのあいだは音源もこの端末も動かさないでください。</p>
+        <p class="help" data-l="en">How long "Measure the reference at rest" listens. A longer time gives a more exact reference, so the distance drifts less over time. Keep both the source and this device still meanwhile.</p>
+      </div>
+      <div class="opt">
+        <label for="s-f0">基準の周波数を数値で</label>
+        <div class="ctl"><input id="s-f0" type="number" step="0.001" min="20" max="16000" placeholder="空欄：止まって測る"></div>
+        <p class="help" data-l="ja">音源の周波数が正確に分かっていて、止まった状態を用意できないとき（走ってくる音源など）に入力します。この端末の時計のずれ（ふつう ±20 ppm 程度、速さにして ±7 mm/s）がそのまま誤差になり、動いた距離は出しません。空欄のときは、止まった状態で測った基準を使います。</p>
+        <p class="help" data-l="en">If you know the source frequency exactly and cannot have it at rest (something already moving toward you), enter it. This device's clock error (typically ±20 ppm, ±7 mm/s in speed) then adds to the error, and no distance is shown. Leave it empty to use a reference measured at rest.</p>
+      </div>
+      <div class="opt">
+        <label for="s-K">使う倍音の上限</label>
+        <div class="ctl"><select id="s-K"><option value="1">1（基本波のみ）</option><option value="4">4</option><option value="8">8</option><option value="12" selected>12</option><option value="16">16</option></select></div>
+        <p class="help" data-l="ja">何番目の倍音まで使うか。ドップラー効果ではすべての倍音が同じ割合でずれるので、倍音が多いほど精度が上がり、反射で一部の倍音が弱まっても途切れにくくなります。高い倍音が雑音に埋もれるときは減らします。</p>
+        <p class="help" data-l="en">How many harmonics to use. The Doppler effect shifts every harmonic by the same ratio, so more harmonics mean better precision and fewer dropouts when echoes weaken some of them. Reduce it when the high harmonics drown in noise.</p>
+      </div>
+      <div class="opt">
+        <label for="s-fc">うなりの帯域</label>
+        <div class="ctl"><select id="s-fc"><option value="10">±10 Hz</option><option value="20" selected>±20 Hz</option><option value="40">±40 Hz</option></select></div>
+        <p class="help" data-l="ja">倍音ごとのうなりを通す幅。<b>広くする</b>：急に速さが変わる動きや、高い倍音を追いかけたいとき。<b>狭くする</b>：雑音が多いとき、近くで別の音が鳴っているとき。低い音では自動的に基本波の 1/6 以下に狭めます。</p>
+        <p class="help" data-l="en">How wide a band each harmonic's beat passes. <b>Wider</b>: sudden changes of speed, high harmonics. <b>Narrower</b>: noise, or another sound close by. For low notes it is narrowed to 1/6 of the fundamental automatically.</p>
+      </div>
+    </div>
+  </details>
+  </div>
+</section>
+
+<section class="wrap band fold" id="sub">
+  <details class="sec figwrap" id="d-sub" open>
+    <summary><h2 id="sub-h" data-dyn>動いた距離</h2><span class="sub" id="sub-sub" data-dyn>位相から（基準を測った時点が 0）</span></summary>
+    <div id="sub-ref">
+      <div class="fig" id="sf" style="min-height:240px"><canvas id="sc" role="img" aria-label="動いた距離の推移"></canvas></div>
+      <p class="cap" id="sub-cap" data-dyn></p>
+    </div>
+    <div id="sub-pass" class="hide">
+      <div class="scroll"><table id="pt"><thead><tr><th>#</th><th>時刻</th><th>速さ (km/h)</th><th>±1σ</th><th>最接近距離 (m)</th><th>元の周波数 (Hz)</th></tr></thead><tbody data-dyn></tbody></table></div>
+      <p class="cap" id="pt-cap" data-dyn></p>
+    </div>
+  </details>
+</section>
+
+<section class="wrap band fold" id="tone">
+  <details class="sec" id="d-tone">
+    <summary><h2>発信</h2><span class="sub">この端末から一定の音を出す（もう1台の音源に）</span></summary>
+    <div class="fields">
+      <label>周波数 (Hz)<input id="o-f" type="number" step="1" min="100" max="16000" value="2000"></label>
+      <label>音色<select id="o-w"><option value="sine">正弦波</option><option value="rich" selected>倍音つき（8本）</option></select></label>
+      <label>音量 <span class="val" id="o-v-v" data-dyn>50%</span><input id="o-v" type="range" min="0" max="100" step="1" value="50" aria-describedby="o-v-v"></label>
+    </div>
+    <div class="tonebox"><button type="button" id="o-go" class="go" data-dyn>鳴らす</button><span class="val" id="o-now" data-dyn></span></div>
+    <p class="msg" data-l="ja">もう1台の端末でこのページを開き、片方で「発信」、もう片方で測ります。止まった状態で基準を測ってから、どちらかを持って動かしてください。スマホのスピーカーは 1〜5 kHz がよく鳴ります。倍音つきの音のほうが、部屋の反射で途切れにくくなります。この端末で測りながら鳴らすこともできます（ヘッドホンやワイヤレスイヤホンを動かすなど）。</p>
+    <p class="msg" data-l="en">Open this page on a second device: one plays, the other measures. Measure the reference at rest, then move either one. Phone speakers sound best between 1 and 5 kHz. The tone with harmonics drops out less in a room with echoes. You can also play while measuring on this device (move headphones or wireless earbuds, for example).</p>
+  </details>
+</section>
+
+<section class="wrap band fold" id="how">
+  <details class="sec" id="d-how">
+    <summary><h2>仕組み</h2><span class="sub">ドップラー効果を、うなりの位相で読む</span></summary>
+    <div class="steps">
+      <div>
+        <h3 data-l="ja">ドップラー効果</h3><h3 data-l="en">The Doppler effect</h3>
+        <p data-l="ja">音源が速さ v で近づくと、届く音の周波数 f は元の周波数 f₀ より高くなります。音速を c とすると</p>
+        <p data-l="en">When the source approaches at speed v, the received frequency f is above the emitted one, f₀. With the speed of sound c,</p>
+        <span class="eq">[[MD:f = f_0\,\frac{c}{c - v}\quad\Longrightarrow\quad v = c\left(1 - \frac{f_0}{f}\right)]]</span>
+        <p data-l="ja">マイクのほうが近づくときは</p><p data-l="en">and when the microphone moves instead,</p>
+        <span class="eq">[[MD:f = f_0\,\frac{c + v}{c}\quad\Longrightarrow\quad v = c\left(\frac{f}{f_0} - 1\right)]]</span>
+        <p data-l="ja">遠ざかるときは v が負になります。測れるのは、音源とマイクを結ぶ線に沿った成分（視線方向の速さ）だけです。</p>
+        <p data-l="en">Receding gives a negative v. Only the component along the line between source and microphone (the line-of-sight speed) can be measured.</p>
+        <h3 data-l="ja">ずれはとても小さい</h3><h3 data-l="en">The shift is tiny</h3>
+        <p data-l="ja">人が歩く 1 m/s で、周波数のずれは 0.29%（約 5 セント）。1 mm/s なら 2.9 ppm、1 kHz の音で 0.003 Hz です。ふつうのチューナー（±1 セント程度）では 0.2 m/s ほどしか分かりません。倍音ごとの複素うなりの位相を読む Tuner-v2 の方法なら、1 kHz の音を 0.0001 Hz より細かく読めるので、mm/s の速さまで見えてきます。</p>
+        <p data-l="en">At a walking 1 m/s the frequency moves by 0.29% (about 5 cents). At 1 mm/s it is 2.9 ppm: 0.003 Hz on a 1 kHz tone. An ordinary tuner (±1 cent or so) resolves only about 0.2 m/s. The Tuner-v2 method, reading the phase of a complex beat for every harmonic, resolves a 1 kHz tone to better than 0.0001 Hz, which brings millimetres per second into view.</p>
+      </div>
+      <div>
+        <h3 data-l="ja">位相は距離そのもの</h3><h3 data-l="en">Phase is distance</h3>
+        <p data-l="ja">届いた音の位相が 1 周遅れるのは、ちょうど 1 波長 λ = c/f₀ だけ遠ざかったときです。全部の倍音の位相をまとめて「音源の時刻」τ を求めると、距離の変化は</p>
+        <p data-l="en">The received phase falls back by one cycle exactly when the distance grows by one wavelength, λ = c/f₀. Combining every harmonic's phase into the source's own time τ, the change of distance is</p>
+        <span class="eq">[[MD:\Delta R = -c\,\Delta(\tau - t)]]</span>
+        <p data-l="ja">で、音源が動いてもマイクが動いても同じ式です。1 kHz なら λ は 34 cm、位相を 1° 読めれば 1 mm です。</p>
+        <p data-l="en">This holds whether the source or the microphone moves. At 1 kHz, λ is 34 cm; reading the phase to 1° means 1 mm.</p>
+        <h3 data-l="ja">動く音についていく基準</h3><h3 data-l="en">References that follow the sound</h3>
+        <p data-l="ja">Tuner-v2 では倍音ごとの基準正弦波は固定でした。ここでは全部の基準を 1 本の時間軸でまとめて動かし、ドップラー効果で音の高さが変わっても、どの倍音も狭い帯域の中にとどまるように追いかけます。基準の位相は正確に分かっているので、同じフィルタを通した基準の位相をうなりの位相に足し戻せば、届いた音の位相がそのまま復元できます。</p>
+        <p data-l="en">In Tuner-v2 each harmonic's reference sine was fixed. Here all references move together on one time base and follow the pitch as the Doppler effect shifts it, so every harmonic stays inside its narrow band. The reference phase is known exactly; passed through the same filters and added back to the beat phase, it restores the received phase itself.</p>
+        <h3 data-l="ja">すれ違い</h3><h3 data-l="en">Pass-by</h3>
+        <p data-l="ja">近づく音 f<sub>a</sub> と遠ざかる音 f<sub>r</sub> が分かれば、元の周波数を知らなくても</p>
+        <p data-l="en">From the approaching and receding frequencies f<sub>a</sub> and f<sub>r</sub>, without knowing the emitted frequency,</p>
+        <span class="eq">[[MD:v = c\,\frac{f_a - f_r}{f_a + f_r}]]</span>
+        <p data-l="ja">です（音源とマイクのどちらが動いても同じ）。実際には十分遠くまで聞こえないことが多いので、周波数の変化カーブ全体に、速さ v・最接近距離 d・元の周波数 f₀・通過時刻を最小二乗法で当てはめます。</p>
+        <p data-l="en">(the same whichever one moves). Since the sound is rarely heard from far enough away, the whole frequency curve is fitted by least squares instead, for the speed v, the closest distance d, the emitted frequency f₀ and the time of passing.</p>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table class="vs">
+      <thead><tr><th></th><th>誤差の原因</th><th>目安と対策</th></tr></thead>
+      <tbody>
+        <tr><td>音速</td><td>気温（1 °C で 0.18%）、湿度（0.1〜0.3%）</td><td>気温を入れる。速さは音速に比例してずれる</td></tr>
+        <tr><td>風</td><td>音を運ぶ空気そのものが動く</td><td>風のない日や室内で</td></tr>
+        <tr><td>反射</td><td>壁や床からの反射音は別の向きのドップラーを持つ</td><td>屋外や広い場所、倍音の多い音で</td></tr>
+        <tr><td>音源</td><td>音源自身の周波数のゆらぎも速さに見える</td><td>電子音や音叉など安定した音で。エンジン音は回転数で変わる</td></tr>
+        <tr><td>向き</td><td>視線方向の成分だけが測れる</td><td>まっすぐ近づける・遠ざける</td></tr>
+        <tr><td>時計</td><td>端末どうしの時計のずれ（±20 ppm 程度）</td><td>止まった状態で基準を測ると消える</td></tr>
+      </tbody></table></div>
+    <p style="margin-top:12px" data-l="ja">複素うなりそのものの説明は <a href="https://benesuta.github.io/Tuner-v2/how.html">Tuner-v2 の「仕組みと計算方法」</a>にあります。</p>
+    <p style="margin-top:12px" data-l="en">The complex beat itself is explained in <a href="https://benesuta.github.io/Tuner-v2/how.html#en">Tuner-v2's "How it works"</a>.</p>
+  </details>
+</section>
+
+<section class="wrap band fold" id="bench">
+  <details class="sec" id="d-bench">
+    <summary><h2>精度テスト</h2><span class="sub">真の値が分かっている合成信号で確かめる</span></summary>
+    <p data-l="ja">遅れ時間まで含めて正確に合成した信号で、真の速さ・距離と比べます。「近づく・遠ざかる」は 15 秒（最初の 3 秒で基準を測る）、窓 0.2 秒の速さの RMS 誤差と、最後の時点での距離の誤差です。「すれ違い」は 3 回の通過の平均誤差です。</p>
+    <p data-l="en">Signals are synthesised exactly, travel time included, and compared with the true speed and distance. "Approach / recede": 15 s (reference from the first 3 s); RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes.</p>
+    <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>速さの誤差</th><th>表示した ±1σ</th><th>距離の誤差</th></tr></thead><tbody data-dyn></tbody></table></div>
+    <p class="msg" id="bt-msg" data-dyn></p>
+    <button id="bt-go" type="button" data-dyn>このブラウザで再計算</button>
+  </details>
+</section>
+</main>
+
+<footer class="wrap">
+  <p data-l="ja">このページは <a href="https://github.com/BENESUTA/Tuner-v2">BENESUTA/Tuner-v2</a>（倍音うなり周波数計）から分岐したものです。うなりで高分解能に周波数を測るという発想は <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a> によります。</p>
+  <p data-l="en">This page branched off from <a href="https://github.com/BENESUTA/Tuner-v2">BENESUTA/Tuner-v2</a> (Harmonic Beat Frequency Meter). The idea of measuring frequency finely through beats comes from <a href="https://github.com/BENESUTA/High-resolution-tuner">BENESUTA/High-resolution-tuner</a>.</p>
+  <p data-l="ja">マイクはブラウザの許可が必要です。埋め込み表示などでマイクが禁止されている場所では、https のサイトや手元の環境で開いてください。テスト信号と音声ファイルはどこでも使えます。</p>
+  <p data-l="en">The microphone needs the browser's permission. Where it is blocked (some embedded views), open the page from an https site or locally. The test signal and audio files work anywhere.</p>
+  <p data-l="ja">ソースコードと説明：<a href="https://github.com/BENESUTA/Doppler-speedometer">BENESUTA/Doppler-speedometer</a></p>
+  <p data-l="en">Source code and notes: <a href="https://github.com/BENESUTA/Doppler-speedometer">BENESUTA/Doppler-speedometer</a></p>
+</footer>
+
+<script>
+/*DSP*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

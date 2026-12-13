@@ -681,6 +681,349 @@ class PassWatch {
   clear() { this.found = []; }
 }
 
+// ---------------- ambulance siren: two alternating tones ("pee-poh") ----------------
+// Japan's standard (Fire and Disaster Management Agency notice, 1970): high 960 Hz and low 770 Hz, "roughly", 0.65 s
+// each, 1.3 s per cycle, with a 10 Hz vibrato. Vehicles differ (pitch by a few hertz or more, timing and gaps, timbre,
+// pitch or loudness vibrato), so nothing below relies on those numbers: steady bursts are found in the sound, each
+// one is measured on its own (its vibrato, if any, fitted away), the bursts are sorted into the high and the low tone
+// by comparing neighbours, and the pass fit learns this vehicle's own two tones together with speed and distance.
+// Sweeping sounds (the "woo" used at crossings) never form a steady burst and are left out.
+const median = a => { const b = Array.from(a).sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; };
+function firLP(fc, fs, n) { // windowed-sinc low-pass (Blackman), odd length, unit DC gain
+  const h = new Float64Array(n), m = (n - 1) / 2; let s = 0;
+  for (let i = 0; i < n; i++) { const x = i - m, w = 0.42 - 0.5 * Math.cos(TAU * i / (n - 1)) + 0.08 * Math.cos(2 * TAU * i / (n - 1));
+    h[i] = (x === 0 ? 2 * fc / fs : Math.sin(TAU * fc / fs * x) / (Math.PI * x)) * w; s += h[i]; }
+  for (let i = 0; i < n; i++) h[i] /= s; return h;
+}
+function solveN(A, b) { // Gaussian elimination with partial pivoting (small dense systems)
+  const n = b.length, M = A.map((r, i) => r.concat([b[i]]));
+  for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[p][i])) p = k;
+    if (!(Math.abs(M[p][i]) > 1e-300)) return null; [M[i], M[p]] = [M[p], M[i]];
+    for (let k = i + 1; k < n; k++) { const f = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; } }
+  const x = new Array(n); for (let i = n - 1; i >= 0; i--) { let s = M[i][n]; for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+  return x;
+}
+function invN(A) { const n = A.length, I = []; for (let k = 0; k < n; k++) { const e = new Array(n).fill(0); e[k] = 1; const x = solveN(A, e); if (!x) return null; I.push(x); } return I.map((_, i) => I.map(col => col[i])); }
+// linear least squares with a design given by rows; returns coefficients, their covariance and the residual sum
+function lsq(rows, y) {
+  const p = rows[0].length, n = y.length, A = Array.from({ length: p }, () => new Array(p).fill(0)), b = new Array(p).fill(0);
+  for (let i = 0; i < n; i++) { const r = rows[i]; for (let a = 0; a < p; a++) { b[a] += r[a] * y[i]; for (let c = a; c < p; c++) A[a][c] += r[a] * r[c]; } }
+  for (let a = 0; a < p; a++) for (let c = 0; c < a; c++) A[a][c] = A[c][a];
+  const beta = solveN(A, b); if (!beta) return null;
+  let rss = 0; for (let i = 0; i < n; i++) { let f = 0; for (let a = 0; a < p; a++) f += rows[i][a] * beta[a]; rss += (y[i] - f) ** 2; }
+  const Ai = invN(A); return Ai ? { beta, Ai, rss, n, p } : null;
+}
+// generic Levenberg-Marquardt with a numeric Jacobian; res(P) returns weighted residuals
+function lmFit(res, P0, fix, steps) {
+  const np = P0.length; let P = P0.slice(), r = res(P), C = r.reduce((s, x) => s + x * x, 0), lam = 1e-3;
+  const jac = (P, r) => { const J = []; for (let k = 0; k < np; k++) { const Q = P.slice(); Q[k] += steps[k](P); const rq = res(Q), col = new Float64Array(r.length); for (let i = 0; i < r.length; i++) col[i] = (rq[i] - r[i]) / (Q[k] - P[k]); J.push(col); } return J; };
+  for (let it = 0; it < 60; it++) {
+    const J = jac(P, r), A = Array.from({ length: np }, () => new Array(np).fill(0)), g = new Array(np).fill(0);
+    for (let a = 0; a < np; a++) { for (let b = a; b < np; b++) { let s = 0; for (let i = 0; i < r.length; i++) s += J[a][i] * J[b][i]; A[a][b] = A[b][a] = s; } let s = 0; for (let i = 0; i < r.length; i++) s += J[a][i] * r[i]; g[a] = -s; }
+    let ok = false;
+    for (let tries = 0; tries < 12; tries++) {
+      const M = A.map((row, i) => row.map((v, j) => i === j ? v * (1 + lam) + 1e-30 : v)), dP = solveN(M, g); if (!dP) { lam *= 10; continue; }
+      const Q = fix(P.map((v, k) => v + dP[k])), rq = res(Q), Cq = rq.reduce((s, x) => s + x * x, 0);
+      if (Cq < C) { const rel = (C - Cq) / C; P = Q; r = rq; C = Cq; lam = Math.max(1e-9, lam / 4); ok = true; if (rel < 1e-9) it = 999; break; }
+      lam *= 6;
+    }
+    if (!ok) break;
+  }
+  const J = jac(P, r), A = Array.from({ length: np }, () => new Array(np).fill(0));
+  for (let a = 0; a < np; a++) for (let b = a; b < np; b++) { let s = 0; for (let i = 0; i < r.length; i++) s += J[a][i] * J[b][i]; A[a][b] = A[b][a] = s; }
+  return { P, C, cov: invN(A), n: r.length };
+}
+
+class Siren {
+  constructor(fs, opt) {
+    this.fs = fs; this.o = Object.assign({ fmin: 300, fmax: 2500, K: 8 }, opt || {});
+    this.raw = new Ring(Math.ceil(fs * 30));
+    const N = this.N = np2(Math.round(0.085 * fs)); this.hop = Math.max(1, Math.round(0.02 * fs));
+    const w = this.win = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const x = TAU * i / N; w[i] = 0.35875 - 0.48829 * Math.cos(x) + 0.14128 * Math.cos(2 * x) - 0.01168 * Math.cos(3 * x); }
+    this.re = new Float64Array(N); this.im = new Float64Array(N); this.fAna = Math.min(0.45 * fs, 10000);
+    this.B4 = Math.max(1, Math.round(fs / 4000)); this.Fd4 = fs / this.B4;   // ~4 kHz block sums
+    this.h = firLP(300, this.Fd4, 41);   // keeps +-200 Hz of vibrato and Doppler swing, removes the next harmonic (>= ~600 Hz away)
+    this.thr = 10; this.sc0 = 9;   // peak height over the noise floor (dB) and harmonic score needed for a pitch
+    this.acc = 0; this.cur = null; this.nB = 0; this.bursts = []; this.now = null; this.ver = 0; this.sweep = 0;
+    const pc = this.pcap = 2048; this.pT = new Float64Array(pc); this.pF = new Float32Array(pc); this.nf = 0;   // frame pitches, ~40 s
+    const mc = this.mcap = 8192; this.mT = new Float64Array(mc); this.mF = new Float64Array(mc); this.mS = new Float64Array(mc); this.mB = new Int32Array(mc); this.mW = new Float64Array(mc); this.mn = 0;
+  }
+  get t() { return this.raw.n / this.fs; }
+  push(x) { this.raw.push(x); this.acc += x.length; while (this.acc >= this.hop) { this.acc -= this.hop; this.frame(); } }
+  // pitch of the newest ~85 ms (harmonic sieve over a whitened spectrum), then burst bookkeeping
+  frame() {
+    const N = this.N, fs = this.fs, o = this.o; if (this.raw.n < N) return;
+    const re = this.re, im = this.im; this.raw.get(this.raw.n - N, N, re); im.fill(0);
+    let ms = 0; for (let i = 0; i < N; i++) { ms += re[i] * re[i]; re[i] *= this.win[i]; }
+    fft(re, im);
+    const df = fs / N, n = Math.min((N >> 1) - 1, Math.floor(this.fAna / df));
+    const L = new Float64Array(n), F = new Float64Array(n), T1 = new Float64Array(n);
+    for (let i = 0; i < n; i++) L[i] = 10 * Math.log10(re[i] * re[i] + im[i] * im[i] + 1e-30);
+    const W = Math.max(8, Math.round(150 / df)); movavg(L, n, W, F);
+    for (let pass = 0; pass < 2; pass++) { for (let i = 0; i < n; i++) T1[i] = Math.min(L[i], F[i] + 3); movavg(T1, n, W, F); }
+    const tc = (this.raw.n - N / 2) / fs;
+    let f = 0;
+    if (Math.sqrt(ms / N) > 2e-5) {
+      const P = [];
+      for (let i = 2; i < n - 1; i++) { const s = L[i] - F[i]; if (s < this.thr || L[i] <= L[i - 1] || L[i] < L[i + 1]) continue;
+        const a = L[i - 1], b = L[i], c = L[i + 1], dn = a - 2 * b + c, d = dn < 0 ? 0.5 * (a - c) / dn : 0; P.push({ f: (i + d) * df, s: Math.min(s, 45) }); }
+      if (P.length) {
+        const tol = x => Math.max(2.5 * df, 0.015 * x);
+        const near = x => { let m = 0; const t = tol(x); for (const q of P) { const u = (q.f - x) / t; if (u > -1 && u < 1) { const v = (q.s - this.thr + 3) * (1 - u * u); if (v > m) m = v; } } return m; };
+        const score = x => { const K = Math.min(12, Math.floor(this.fAna / x)); let s = 0; for (let k = 1; k <= K; k++) s += near(k * x) / Math.sqrt(k); return s; };
+        const strong = P.slice().sort((a, b) => b.s - a.s).slice(0, 8), cands = [];
+        for (const q of strong) for (let h = 1; h <= 6; h++) { const x = q.f / h; if (x >= o.fmin && x <= o.fmax && !cands.some(c => Math.abs(c / x - 1) < 0.004)) cands.push(x); }
+        let best = 0, bs = 0; for (const x of cands) { const s = score(x); if (s > bs) { bs = s; best = x; } }
+        if (bs >= this.sc0) { // refine with the matched harmonics
+          let A = 0, B = 0; for (let k = 1; k <= Math.min(8, Math.floor(this.fAna / best)); k++) { let q = null; for (const p of P) if (Math.abs(p.f - k * best) < tol(k * best) && (!q || p.s > q.s)) q = p; if (q) { const w = Math.pow(10, q.s / 20) * k; A += w * k; B += w * q.f; } }
+          f = A > 0 ? B / A : best;
+        }
+      }
+    }
+    this.track(tc, f);
+  }
+  // consecutive frames near the running mean of the last five (~0.1 s, about one vibrato cycle) form a burst;
+  // a jump to the other tone, a gap, or more than 25 % of travel ends it
+  track(t, f) {
+    const q = this.nf % this.pcap; this.pT[q] = t; this.pF[q] = f; this.nf++;
+    const c = this.cur;
+    if (f && c && t - c.t1 < 0.07) {
+      const k = c.fs.length, m = Math.min(5, k); let ref = 0; for (let i = k - m; i < k; i++) ref += c.fs[i]; ref /= m;
+      const lo = Math.min(c.lo, f), hi = Math.max(c.hi, f);
+      if (Math.abs(Math.log(f / ref)) < 0.045 && hi / lo < 1.25) { c.t1 = t; c.ts.push(t); c.fs.push(f); c.lo = lo; c.hi = hi; this.now = { t, f: (ref * m + f) / (m + 1), b: c }; return; }
+    }
+    if (!f && c && t - c.t1 < 0.045) return;   // one or two missed frames inside a burst are fine
+    if (c) this.close(c);
+    this.cur = f ? { id: ++this.nB, t0: t, t1: t, ts: [t], fs: [f], lo: f, hi: f } : null;
+    this.now = f ? { t, f, b: this.cur } : null;
+  }
+  // a burst is steady (pitch within 6 %, vibrato averaged out), or falling as a pass would make it (one way,
+  // at most 25 %; kept only if the tone jumps at both ends, see sirenTones), or a sweep ("woo"), which is dropped
+  close(b) {
+    const n = b.fs.length, dur = b.t1 - b.t0, sm = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let a = 0, q = 0; for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) { a += b.fs[j]; q++; } sm[i] = a / q; }
+    let lo = Infinity, hi = 0, up = 0; for (let i = 0; i < n; i++) { if (sm[i] < lo) lo = sm[i]; if (sm[i] > hi) hi = sm[i]; if (i >= 3) up = Math.max(up, sm[i] / sm[i - 3] - 1); }
+    const fall = sm[0] - sm[n - 1];
+    b.kind = hi / lo <= 1.06 ? 'S' : (up < 0.006 && fall > 0.7 * (hi - lo) && dur <= 1.2) ? 'F' : 'W';
+    if (b.kind === 'W') { if (dur > 0.12) this.sweep = b.t1; return; }
+    if (dur < 0.2 || dur > 1.6) return;
+    b.fm = median(b.fs); b.tm = (b.t0 + b.t1) / 2; b.fa = sm[0]; b.fz = sm[n - 1]; b.m0 = this.mn; b.fv = 0;
+    this.refine(b); b.m1 = this.mn; b.nm = b.m1 - b.m0;
+    this.bursts.push(b); while (this.bursts.length && this.bursts[0].t1 < this.t - 40) this.bursts.shift();
+    this.ver++;
+  }
+  // what is sounding now: 'pp' (a steady tone; tone 0 = high, 1 = low, -1 = not yet known) or 'woo' (a sweep)
+  state() {
+    const t = this.t, nw = this.now;
+    if (this.sweep && t - this.sweep < 0.6) return { kind: 'woo', f: nw && t - nw.t < 0.2 ? nw.f : 0 };
+    if (!nw || t - nw.t > 0.2 || !nw.b || nw.b.ts.length < 6) return { kind: null, f: 0 };
+    const last = this.bursts[this.bursts.length - 1]; let tone = -1;
+    if (last && nw.b !== last && nw.b.t0 - last.t1 < 0.3) { const r = Math.log(nw.f / last.fz); tone = r > 0.06 ? 0 : r < -0.06 ? 1 : -1; }
+    return { kind: 'pp', f: nw.f, tone };
+  }
+  // precise frequency of a burst every 50 ms: each harmonic is mixed down with a reference that follows the frame
+  // pitches (a straight line in time), low-passed and decimated to 1 kHz; reference + beat phase = received phase.
+  // Its slope over 0.2 s windows (with the vibrato, if found, fitted as sine terms) is the frequency.
+  refine(b) {
+    const fs = this.fs, n0 = Math.ceil((b.t0 + 0.025) * fs), n1 = Math.floor((b.t1 - 0.025) * fs);
+    if (n0 < this.raw.oldest() || n1 - n0 < 0.15 * fs) return;
+    const tm = b.tm; let S = 0, Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+    for (let i = 0; i < b.ts.length; i++) { const x = b.ts[i] - tm, y = b.fs[i]; S++; Sx += x; Sy += y; Sxx += x * x; Sxy += x * y; }
+    const den = S * Sxx - Sx * Sx, sl = den > 0 ? (S * Sxy - Sx * Sy) / den : 0, fa = (Sy - sl * Sx) / S;
+    const B = this.B4, nb = Math.floor((n1 - n0) / B), x = new Float32Array(nb * B); this.raw.get(n0, nb * B, x);
+    const H = this.h, hm = (H.length - 1) / 2, chans = [];
+    for (let k = 1; k <= this.o.K && k * fa * 1.06 < this.fAna; k++) {
+      const ur = new Float64Array(nb), ui = new Float64Array(nb);
+      for (let j = 0; j < nb; j++) {
+        const nS = n0 + j * B, tau0 = nS / fs - tm, cyc = k * (fa * tau0 + 0.5 * sl * tau0 * tau0), th = TAU * (cyc - Math.floor(cyc));
+        let c = Math.cos(th), s = -Math.sin(th); const tauC = (nS + (B - 1) / 2) / fs - tm, w = TAU * k * (fa + sl * tauC) / fs, cw = Math.cos(w), sw = Math.sin(w);
+        let sr = 0, si = 0; for (let i = 0; i < B; i++) { const v = x[j * B + i]; sr += v * c; si += v * s; const t2 = c * cw + s * sw; s = s * cw - c * sw; c = t2; }
+        ur[j] = sr; ui[j] = si;
+      }
+      const T = [], ph = [], am = []; let prev = 0, acc = 0;
+      for (let j = hm; j + hm < nb; j += 4) {
+        let a = 0, q = 0; for (let i = -hm; i <= hm; i++) { a += H[i + hm] * ur[j + i]; q += H[i + hm] * ui[j + i]; }
+        const p = Math.atan2(q, a); if (T.length) { let d = p - prev; d -= TAU * Math.round(d / TAU); acc += d; } else acc = p; prev = p;
+        const t = (n0 + j * B + (B - 1) / 2) / fs, tau = t - tm;
+        T.push(t); ph.push(fa * tau + 0.5 * sl * tau * tau + acc / (TAU * k)); am.push(Math.hypot(a, q));
+      }
+      if (T.length < 20) continue;
+      chans.push({ k, T, ph, am, amed: median(am) });
+    }
+    if (!chans.length) return;
+    // vibrato: periodogram of what a cubic leaves in the strongest harmonic's phase, 4-18 Hz
+    let best = chans[0]; for (const ch of chans) if (ch.amed > best.amed) best = ch;
+    let fv = 0;
+    { const rows = best.T.map(t => { const u = t - tm; return [1, u, u * u, u * u * u]; }), R = lsq(rows, best.ph);
+      if (R) { const r = best.ph.map((y, i) => y - rows[i].reduce((s, v, a) => s + v * R.beta[a], 0));
+        const pw = []; for (let f = 4; f <= 18.0001; f += 0.05) { let a = 0, q = 0; for (let i = 0; i < r.length; i++) { const ang = TAU * f * best.T[i]; a += r[i] * Math.cos(ang); q += r[i] * Math.sin(ang); } pw.push([f, a * a + q * q]); }
+        let ip = 0; for (let i = 1; i < pw.length; i++) if (pw[i][1] > pw[ip][1]) ip = i;
+        const pk = pw[ip], amp = 2 * Math.sqrt(pk[1]) / r.length;   // vibrato size in cycles of the fundamental
+        if (pk[1] > 25 * median(pw.map(q => q[1])) && amp > 0.003 && b.t1 - b.t0 > 0.3) {
+          fv = pk[0]; if (ip > 0 && ip < pw.length - 1) { const a = Math.sqrt(pw[ip - 1][1]), m = Math.sqrt(pk[1]), c = Math.sqrt(pw[ip + 1][1]), dn = a - 2 * m + c; if (dn < 0) fv += 0.05 * 0.5 * (a - c) / dn; } } } }
+    b.fv = fv;
+    // windows
+    const Lw = fv ? Math.max(0.2, 2 / fv) : 0.2, tA = chans[0].T[0], tB = chans[0].T[chans[0].T.length - 1];
+    const centres = []; if (tB - tA < Lw) centres.push((tA + tB) / 2); else for (let c = tA + Lw / 2; c <= tB - Lw / 2 + 1e-9; c += 0.05) centres.push(c);
+    const half = tB - tA < Lw ? (tB - tA) / 2 + 1e-6 : Lw / 2;
+    for (const tc of centres) {
+      const est = [];
+      for (const ch of chans) {
+        const rows = [], y = [], lim = 0.2 * ch.amed;
+        for (let i = 0; i < ch.T.length; i++) { const u = ch.T[i] - tc; if (Math.abs(u) > half || ch.am[i] < lim) continue;
+          const r = [1, u, u * u]; if (fv) { const a = TAU * fv * ch.T[i]; r.push(Math.sin(a), Math.cos(a), Math.sin(2 * a), Math.cos(2 * a)); } rows.push(r); y.push(ch.ph[i]); }
+        if (rows.length < Math.max(12, rows[0] ? rows[0].length * 3 : 12)) continue;
+        const R = lsq(rows, y); if (!R) continue;
+        const s2 = R.rss / Math.max(1, R.n - R.p), rmsRad = Math.sqrt(s2) * TAU * ch.k; if (rmsRad > 0.6) continue;
+        est.push({ f: R.beta[1], s: Math.sqrt(Math.max(1e-30, s2 * R.Ai[1][1])), k: ch.k });
+      }
+      if (!est.length) continue;
+      let w = 0, m = 0; for (const e of est) { w += 1 / (e.s * e.s); m += e.f / (e.s * e.s); } m /= w;
+      for (let it = 0; it < 2 && est.length > 2; it++) { let a = 0, q = 0; for (const e of est) { const u = Math.abs(e.f - m) / e.s, ww = (u > 3 ? 3 / u : 1) / (e.s * e.s); a += ww; q += ww * e.f; } m = q / a; w = a; }
+      let chi = 0; for (const e of est) chi += ((e.f - m) / e.s) ** 2; chi /= Math.max(1, est.length - 1);
+      const j = this.mn % this.mcap; this.mT[j] = tc; this.mF[j] = m; this.mS[j] = Math.sqrt(1 / w) * Math.sqrt(Math.max(1, chi)); this.mB[j] = b.id; this.mW[j] = 2 * half; this.mn++;
+    }
+  }
+  // frame pitches of the last 'span' seconds: [{t, f}] (f = 0: no pitch)
+  frames(span) { const out = [], t0 = this.t - span; for (let i = Math.max(0, this.nf - this.pcap); i < this.nf; i++) { const j = i % this.pcap; if (this.pT[j] >= t0) out.push({ t: this.pT[j], f: this.pF[j] }); } return out; }
+  // measurements of the last 'span' seconds: [{t, f, s, b}] oldest first
+  recent(span) { const out = [], t0 = this.t - span; for (let i = Math.max(0, this.mn - this.mcap); i < this.mn; i++) { const j = i % this.mcap; if (this.mT[j] >= t0) out.push({ t: this.mT[j], f: this.mF[j], s: this.mS[j], b: this.mB[j], w: this.mW[j] }); } return out; }
+}
+// tone of each burst: a high burst sits between two lower ones (the tones alternate; Doppler drifts far more slowly)
+// (a falling burst counts only between two others that it meets with a jump at both ends: a pass caught mid-burst,
+// not part of a sweep)
+function sirenTones(B) {
+  B.forEach((b, i) => { const p = B[i - 1], q = B[i + 1];
+    b.ok = b.kind === 'S' || !!(p && q && b.t0 - p.t1 < 0.3 && q.t0 - b.t1 < 0.3 && Math.abs(Math.log(b.fa / p.fz)) > 0.06 && Math.abs(Math.log(q.fa / b.fz)) > 0.06); });
+  const V = B.filter(b => b.ok);
+  for (const b of B) b.tone = -1;
+  for (let i = 0; i < V.length; i++) {
+    const b = V[i], nb = [V[i - 1], V[i + 1]].filter(x => x && Math.abs(x.tm - b.tm) < 1.9);
+    if (!nb.length) continue;
+    const r = nb.map(x => Math.log(b.fm / x.fm));
+    b.tone = r.every(x => x > 0.06) ? 0 : r.every(x => x < -0.06) ? 1 : -1;   // 0 = high ("pee"), 1 = low ("poh")
+  }
+  return B;
+}
+// Emission time (relative to tc, the moment of closest approach) of the sound heard at tc + s, from a source that
+// passes along a straight line at distance d with speed v + a*tau (a = 0: closed form; otherwise Newton from it)
+function sirenTau(s, v, d, a, c) {
+  const c2 = c * c, v2 = v * v;
+  let u = (c2 * s - Math.sqrt(Math.max(0, c2 * (d * d + v2 * s * s) - v2 * d * d))) / (c2 - v2);
+  if (a) for (let it = 0; it < 8; it++) { const x = u * (v + 0.5 * a * u), R = Math.sqrt(d * d + x * x), du = (u + R / c - s) / (1 + x * (v + a * u) / (R * c)); u -= du; if (Math.abs(du) < 1e-11) break; }
+  return u;
+}
+// heard / emitted frequency at t (P = [F high, F low, v, d, tc, a]); with W > 0, as a straight-line fit of the
+// phase over W seconds sees it: that slope is the instantaneous value averaged with a parabolic weight, done here
+// with the 3-point Gauss rule for that weight (exact up to 5th-order terms)
+function sirenG(t, P, c, W) {
+  const v = P[2], d = P[3], tc = P[4], a = P[5] || 0;
+  const g = s => { const u = sirenTau(s, v, d, a, c), x = u * (v + 0.5 * a * u), R = Math.sqrt(d * d + x * x); return 1 / (1 + x * (v + a * u) / (R * c)); };
+  if (W > 0) { const h = 0.3273268354 * W; return 0.5333333333 * g(t - tc) + 0.2333333333 * (g(t - tc - h) + g(t - tc + h)); }
+  return g(t - tc);
+}
+// fit of both tones at once: P = [F high, F low, v, d, tc] at constant speed, then with an acceleration a as well;
+// the acceleration is kept only when it fits clearly better (ambulances slow down and speed up at crossings)
+function sirenFit(T, Fq, S, G, c, guess, Wd, accel, warm, Bid) {
+  const n = T.length; if (n < 16) return null;
+  const res = P => { const r = new Float64Array(n); for (let i = 0; i < n; i++) r[i] = (Fq[i] - P[G[i]] * sirenG(T[i], P, c, Wd ? Wd[i] : 0)) / S[i]; return r; };
+  // the speed must stay positive over the whole recording (it may not stop and reverse inside it)
+  const fix = P => { P[2] = Math.max(0.05, Math.min(0.9 * c, P[2])); P[3] = Math.max(0.05, P[3]);
+    if (P.length > 5) P[5] = clamp(P[5], -0.9 * P[2] / Math.max(0.5, T[n - 1] - P[4] + 0.5), 0.9 * P[2] / Math.max(0.5, P[4] - T[0] + 0.5)); return P; };
+  const steps = [P => Math.max(1e-7 * P[0], 1e-6), P => Math.max(1e-7 * P[1], 1e-6), P => Math.max(1e-5 * P[2], 1e-5), P => Math.max(1e-5 * P[3], 1e-5), () => 1e-5, () => 1e-4];
+  let best = null;
+  for (const m of warm ? [1] : [0.5, 1, 2]) { const P0 = guess.slice(0, 5); P0[3] *= m; const R = lmFit(res, P0, fix, steps.slice(0, 5)); if (!best || R.C < best.C) best = R; }
+  let acc = false;
+  if (accel) { let b6 = null;
+    for (const a0 of warm ? [guess[5] || 0] : [0, -0.6, 0.6]) { const R = lmFit(res, fix(best.P.concat([a0])), fix, steps); if (!b6 || R.C < b6.C) b6 = R; }
+    const chi6 = b6.C / Math.max(1, n - 6);
+    if ((best.C - b6.C) / Math.max(1, chi6) > 25) { best = b6; acc = true; } }
+  // error bars, scaled by the scatter actually seen. The values within one note are not independent (overlapping
+  // windows, and anything that moves a whole note: an echo, a siren whose notes are not all exactly alike), so the
+  // scatter of the note averages counts as well: chiB is 1 for independent values and grows with that correlation.
+  const np = best.P.length, chi = best.C / Math.max(1, n - np), P = best.P, r = res(P);
+  let chiB = Wd ? Math.max(1, median(Wd) / 0.05) : 1;
+  if (Bid) { const m = new Map(); for (let i = 0; i < n; i++) { const e = m.get(Bid[i]) || [0, 0]; e[0] += r[i]; e[1]++; m.set(Bid[i], e); }
+    let q = 0; for (const e of m.values()) q += e[0] * e[0] / e[1]; if (m.size > np + 2) chiB = Math.max(chiB, q / (m.size - np)); }
+  const k = Math.sqrt(Math.max(1, chi, chiB)), sd = best.cov ? best.cov.map((row, i) => Math.sqrt(Math.max(0, row[i])) * k) : new Array(np).fill(NaN);
+  let e2 = 0; for (let i = 0; i < n; i++) e2 += (r[i] * S[i]) ** 2;
+  return { F: [P[0], P[1]], v: P[2], d: P[3], tc: P[4], a: acc ? P[5] : 0, sF: [sd[0], sd[1]], sv: sd[2], sd: sd[3], stc: sd[4], sa: acc ? sd[5] : 0, acc, chi, chiB, n, P, r, rmsHz: Math.sqrt(e2 / n) };
+}
+// watches the siren measurements and reports each completed pass once (later fits of the same pass refine it)
+class SirenWatch {
+  constructor() { this.found = []; this.accel = true; this.ver = -1; this.floor = -Infinity; }
+  clear(t) { this.found = []; this.ver = -1; this.floor = isFinite(t) ? t : -Infinity; }   // passes before t are not looked for again
+  data(S, span) {
+    const B = sirenTones(S.bursts.filter(b => b.t1 > S.t - span - 2 && b.nm > 0)), tone = new Map();
+    // a note far from the other notes of its tone (more than any Doppler shift could explain) is some other sound
+    for (let it = 0; it < 2; it++) for (const g of [0, 1]) { const m = median(B.filter(b => b.tone === g).map(b => b.fm)); for (const b of B) if (b.tone === g && Math.abs(Math.log(b.fm / m)) > 0.12) b.tone = -1; }
+    for (const b of B) tone.set(b.id, b.tone);
+    const M = S.recent(span).filter(m => tone.get(m.b) >= 0);
+    return { B, T: M.map(m => m.t), F: M.map(m => m.f), Sg: M.map(m => m.s), G: M.map(m => tone.get(m.b)), Bid: M.map(m => m.b), Wd: M.map(m => m.w) };
+  }
+  analyse(S, c, from, lo, force, prev) {
+    const D = this.data(S, 16), n = D.T.length; if (n < 16) return null;
+    const lv = [0, 1].map(g => median(D.F.filter((_, i) => D.G[i] === g)));
+    if (!(lv[0] > 0 && lv[1] > 0) || !(lv[0] / lv[1] > 1.06 && lv[0] / lv[1] < 1.8)) return null;
+    const nz = D.F.map((f, i) => f / lv[D.G[i]]), tEnd = D.T[n - 1];
+    // steepest fall of the normalised trace (both tones together), smoothed over +-0.4 s
+    let bi = -1, bsl = 0;
+    for (let i = 0; i < n; i++) { const t = D.T[i]; if (t < from || (!force && (tEnd - t < 1.2 || t - D.T[0] < 0.8))) continue;
+      let s0 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; for (let k = 0; k < n; k++) { const x = D.T[k] - t; if (Math.abs(x) > 0.4) continue; s0++; sx += x; sy += nz[k]; sxx += x * x; sxy += x * nz[k]; }
+      if (s0 < 6) continue; const sl = (s0 * sxy - sx * sy) / (s0 * sxx - sx * sx); if (sl < bsl) { bsl = sl; bi = i; } }
+    if (bi < 0) return null;
+    const tc0 = D.T[bi]; let sel = []; for (let i = 0; i < n; i++) if (Math.abs(D.T[i] - tc0) <= 6 && D.T[i] >= lo) sel.push(i);
+    const pre = sel.filter(i => D.T[i] < tc0 - 0.6).map(i => nz[i]), post = sel.filter(i => D.T[i] > tc0 + 0.6).map(i => nz[i]);
+    if (pre.length < 4 || post.length < 4 || !sel.some(i => D.G[i] === 0) || !sel.some(i => D.G[i] === 1)) return null;
+    const na = median(pre.slice(0, Math.max(4, pre.length >> 1))), nr = median(post.slice(-Math.max(4, post.length >> 1))), drop = (na - nr) / (na + nr);
+    if (!(drop > 4e-4)) return null;
+    const rest = 2 * na * nr / (na + nr), v0 = Math.min(0.5 * c, 1.15 * c * drop), d0 = clamp(v0 * v0 / (c * Math.max(1e-9, -bsl)), 0.3, 300);
+    let R = null, guess = [lv[0] * rest, lv[1] * rest, v0, d0, tc0], warm = false, off2 = 0;
+    if (prev && Math.abs(prev.tc - tc0) < 1.5) { guess = prev.P.slice(); warm = true; }
+    const fit = () => { const nb = new Map(); for (const i of sel) nb.set(D.Bid[i], (nb.get(D.Bid[i]) || 0) + 1);
+      return sirenFit(sel.map(i => D.T[i]), sel.map(i => D.F[i]), sel.map(i => Math.sqrt(D.Sg[i] ** 2 + (5e-6 * D.F[i]) ** 2 + nb.get(D.Bid[i]) * off2)), sel.map(i => D.G[i]), c, guess, sel.map(i => D.Wd[i]), this.accel, warm, sel.map(i => D.Bid[i])); };
+    for (let pass = 0; pass < 3; pass++) {   // a burst that does not fit (another sound, a wrong tone) is dropped and the fit repeated
+      R = fit(); if (!R) return null;
+      const per = new Map(); sel.forEach((i, j) => { const id = D.Bid[i], e = per.get(id) || [0, 0]; e[0] += R.r[j] * R.r[j]; e[1]++; per.set(id, e); });
+      const rms = new Map(); for (const [id, e] of per) rms.set(id, Math.sqrt(e[0] / e[1]));
+      const lim = Math.max(5, 4 * median(Array.from(rms.values()))), bad = new Set(Array.from(rms).filter(([, x]) => x > lim).map(([id]) => id));
+      if (!bad.size) break;
+      const keep = sel.filter(i => !bad.has(D.Bid[i])); if (keep.length < 16) return null;
+      sel = keep; guess = R.P.slice(); warm = true;
+    }
+    // Scatter from note to note beyond the noise (echoes, notes that are not all exactly alike) is shared by every value
+    // of a note. Its size is estimated from the note averages of the residuals, and the fit repeated with it added:
+    // each note then counts about once, so a few loud notes near the pass cannot dominate, and the error bars widen.
+    { const by = new Map(), ovl = Math.max(1, median(sel.map(i => D.Wd[i])) / 0.05);
+      sel.forEach((i, j) => { const e = by.get(D.Bid[i]) || [0, 0, 0]; e[0] += R.r[j] * Math.sqrt(D.Sg[i] ** 2 + (5e-6 * D.F[i]) ** 2); e[1] += D.Sg[i] ** 2; e[2]++; by.set(D.Bid[i], e); });
+      const B = by.size, np = R.P.length; let q = 0, v = 0; for (const e of by.values()) { q += (e[0] / e[2]) ** 2; v += ovl * e[1] / (e[2] * e[2]); }
+      if (B > np + 2) { off2 = Math.max(0, (q * B / (B - np) - v) / B); if (off2 > 0) { guess = R.P.slice(); warm = true; const R2 = fit(); if (R2) R = R2; } } }
+    R.off = Math.sqrt(off2);
+    const ts = sel.map(i => D.T[i]); R.t0 = ts[0]; R.t1 = ts[ts.length - 1]; R.drop = drop; R.nb = new Set(sel.map(i => D.Bid[i])).size; R.c = c;
+    return R;
+  }
+  // analysis on request: also a pass that has only just happened
+  force(S, c) {
+    const np = this.found.length, lastTc = np ? this.found[np - 1].tc : -Infinity, R = this.analyse(S, c, Math.max(lastTc + 4, this.floor), lastTc + 1, true);
+    if (!R || !(R.v > 1.4 && R.v < 0.8 * c && R.d > 0.5 && R.d < 300 && R.F[0] > R.F[1] && R.sv < 0.3 * R.v)) return null;
+    R.n0 = np + 1; R.manual = true; this.found.push(R); this.ver = -1; return R;
+  }
+  // an ambulance passing at walking pace or slower, or closer than half a metre, is not one (small wiggles from echoes can
+  // look like a tiny pass)
+  ok(R, tEnd, c) { return R.v > 1.4 && R.v < 0.8 * c && R.d > 0.5 && R.d < 300 && R.sv < 0.1 * R.v + 0.2 && R.rmsHz < 0.15 * R.F[1] * 2 * R.v / c && R.tc > R.t0 + 0.6 && R.tc < tEnd - 0.8 && R.F[0] > R.F[1]; }
+  check(S, c) {
+    if (S.ver === this.ver && c === this.c) return null;   // nothing new since the last look
+    this.ver = S.ver; this.c = c;
+    const prev = this.found, np = prev.length, lastTc = np ? prev[np - 1].tc : -Infinity, tEnd = S.t; let upd = null;
+    if (np && tEnd - lastTc < 5) { const R = this.analyse(S, c, lastTc - 1.5, np > 1 ? prev[np - 2].tc + 1 : -Infinity, false, prev[np - 1]), P = prev[np - 1];
+      if (R && Math.abs(R.tc - P.tc) < 1.5 && this.ok(R, tEnd, c)) { Object.assign(P, R, { n0: P.n0 }); upd = P; } }
+    const R = this.analyse(S, c, Math.max(lastTc + 4, this.floor), lastTc + 1);
+    if (R && this.ok(R, tEnd, c) && !prev.some(p => Math.abs(p.tc - R.tc) < 4)) { R.n0 = prev.length + 1; prev.push(R); return { pass: R, isNew: true }; }
+    return upd ? { pass: upd, isNew: false } : null;
+  }
+}
+
 // ---------------- test signals ----------------
 function partials(nh, tilt, R) { const a = []; let p = 0; for (let k = 1; k <= nh; k++) { const amp = Math.pow(10, -tilt * Math.log2(k) / 20); a.push({ k, a: amp, ph: R() }); p += amp * amp / 2; } const s = 1 / Math.sqrt(p); a.forEach(q => q.a *= s); return a; }
 class Noise { constructor(seed) { this.r = rng(seed); this.spare = null; }
@@ -765,6 +1108,65 @@ class PassGen { // a steady tone passing by on a straight line, again and again
 }
 
 
+// A passing ambulance, again and again; every pass is a different vehicle with its own siren
+// (vary 0: exactly the standard 960/770 Hz, 0.65 s; 1: a little different per vehicle; 2: very different).
+class SirenGen {
+  constructor(fs, p) { this.fs = fs; this.n = 0; this.set(p || {}); }
+  set(p) {
+    this.p = Object.assign({ v: 50 / 3.6, d: 6, a: 0, period: 18, snr: 25, vary: 1, wail: false, ground: 0, hs: 1.9, ho: 1.2, c: 343.2, level: -20, seed: 11 }, p);
+    this.cars = new Map(); this.nz = new Noise(this.p.seed * 7919 + 13); this.sc = Math.pow(10, this.p.level / 20); this.nr = isFinite(this.p.snr) ? this.sc * Math.pow(10, -this.p.snr / 20) : 0;
+    const P = this.p, dz = P.hs - P.ho, dg = P.hs + P.ho;
+    this.paths = [{ d: P.d, g: 1 }];
+    if (P.ground) { const dh = Math.sqrt(Math.max(0, P.d * P.d - dz * dz)); this.paths.push({ d: Math.sqrt(dh * dh + dg * dg), g: P.ground }); }
+    if (P.wall) this.paths.push({ d: 2 * P.wallAt - P.d, g: P.wall });   // reflection from a wall across the road, wallAt m away
+  }
+  car(k) {
+    let s = this.cars.get(k); if (s) return s;
+    const R = rng(this.p.seed * 1000 + k * 17 + 1), u = () => 2 * R() - 1, V = this.p.vary | 0;
+    const df = [0, 0.012, 0.04][V], dt = [0, 0.05, 0.15][V];
+    const fh = 960 * (1 + df * u()), fl = 770 * (1 + df * u()), th = 0.65 * (1 + dt * u()), tl = 0.65 * (1 + dt * u()), gap = V && R() < 0.4 ? 0.07 : 0;
+    const fm = V === 0 || R() < 0.7, fv = 10 * (1 + [0, 0.08, 0.2][V] * u()), dep = fm ? (V === 0 ? 0.008 : 0.003 + 0.015 * R()) : 0.2 + 0.5 * R();
+    const rich = V === 0 ? 0.7 : R(), parts = []; let pw = 0;
+    for (let h = 1; h <= 12; h++) { const a = h === 1 ? 1 : (h % 2 ? 1 : 0.6) * Math.pow(h, -1 - 2 * (1 - rich)) * (V ? 0.6 + 0.8 * R() : 1); parts.push({ h, a, ph: R() }); pw += a * a / 2; }
+    parts.forEach(q => q.a /= Math.sqrt(pw));
+    s = { fh, fl, th, tl, gap, fm, fv, dep, parts, off: R() * (th + tl + 2 * gap), segPh: R() };
+    this.cars.set(k, s); return s;
+  }
+  // siren at source time te: phase (cycles), gain; wail ("woo") over [tc - 3.4, tc - 1.0] when enabled
+  src(car, te, tc) {
+    const p = this.p;
+    if (p.wail && te > tc - 3.4 && te < tc - 1.0) { const P = 2.0, f0 = 650, f1 = 1500, u = te - (tc - 3.4), k = Math.floor(u / P), w = u - k * P, h = P / 2;
+      const ph = k * (f0 + f1) * h + (w < h ? f0 * w + (f1 - f0) * w * w / P : f0 * h + (f1 - f0) * h * h / P + f1 * (w - h) - (f1 - f0) * (w - h) ** 2 / P);
+      return { ph, g: 1 }; }
+    const cyc = car.th + car.tl + 2 * car.gap, u = te + car.off, kc = Math.floor(u / cyc); let w = u - kc * cyc, F, a;
+    if (w < car.th) { F = car.fh; a = te - w; } else if (w < car.th + car.gap) return { ph: 0, g: 0 };
+    else if (w < car.th + car.gap + car.tl) { F = car.fl; a = te - (w - car.th - car.gap); } else return { ph: 0, g: 0 };
+    if (p.jit) { const r = rng(kc * 2 + (F === car.fh ? 0 : 1) + 7919 * this.p.seed); F *= 1 + p.jit * (r() + r() + r() - 1.5) * 2; }   // each note a little off
+    let ph = F * (te - a) + car.segPh, g = 1;
+    if (car.fm) ph -= F * car.dep / (TAU * car.fv) * (Math.cos(TAU * car.fv * te) - Math.cos(TAU * car.fv * a));
+    else g = 1 - car.dep / 2 + car.dep / 2 * Math.sin(TAU * car.fv * te);
+    return { ph, g };
+  }
+  tc(t) { const P = this.p.period; return (Math.floor(t / P) + 0.5) * P; }
+  fill(out) {
+    const fs = this.fs, p = this.p, c = p.c, v = p.v, nr = this.nr;
+    for (let i = 0; i < out.length; i++) {
+      const t = this.n / fs, tc = this.tc(t), s = t - tc, car = this.car(Math.round(tc / p.period - 0.5)), e = p.period / 2 - Math.abs(s);
+      const fade = e > 1.2 ? 1 : e < 0.2 ? 0 : 0.5 - 0.5 * Math.cos(Math.PI * (e - 0.2)); let y = 0;
+      for (const path of this.paths) {
+        const d = path.d, u = sirenTau(s, v, d, p.a, c), x = u * (v + 0.5 * p.a * u), R = Math.sqrt(d * d + x * x), te = tc + u;
+        const S = this.src(car, te, tc); if (!S.g) continue;
+        let q = 0; for (const h of car.parts) q += h.a * Math.sin(TAU * (h.h * S.ph + h.ph));
+        y += fade * path.g * S.g * this.sc * p.d / Math.max(R, 0.05) * q;
+      }
+      if (p.horn) { const u = t % 5; if (u > 2 && u < 2.8) y += 0.5 * this.sc * (Math.sin(TAU * 500 * t) + 0.5 * Math.sin(TAU * 1000 * t) + 0.3 * Math.sin(TAU * 1500 * t)); }
+      out[i] = y + (nr ? nr * this.nz.g() : 0); this.n++;
+    }
+    return out;
+  }
+  truth(t) { const p = this.p, tc = this.tc(t), car = this.car(Math.round(tc / p.period - 0.5)); return { v: p.v, d: p.d, a: p.a, fh: car.fh, fl: car.fl, tc, car }; }
+}
+
 // ---------------- accuracy test (used by the page and by the build) ----------------
 const bench = {
   cases: [
@@ -777,11 +1179,23 @@ const bench = {
     { k: 'pass', p: { F0: 500, nh: 6, snr: 20, mover: 'src', v: 27.78, d: 8, period: 14 } },
     { k: 'pass', p: { F0: 800, nh: 4, snr: 20, mover: 'src', v: 4, d: 2, period: 14 } },
     { k: 'pass', p: { F0: 400, nh: 8, snr: 20, mover: 'src', v: 15, d: 5, period: 12, ground: 0.6 } },
+    { k: 'amb', p: { v: 50 / 3.6, d: 6, vary: 0, snr: 25, period: 18 } },
+    { k: 'amb', p: { v: 50 / 3.6, d: 6, vary: 2, snr: 15, period: 18 } },
+    { k: 'amb', p: { v: 40 / 3.6, d: 8, vary: 1, snr: 20, period: 18, a: -1.5, wail: true } },
+    { k: 'amb', p: { v: 80 / 3.6, d: 12, vary: 1, snr: 20, period: 18, ground: 0.5 } },
   ],
   // 'ref': 15 s, reference from 0.9-2.85 s, RMS speed error (m/s) with a 0.2 s window, mean shown sigma, distance error at the end (m)
   // 'pass': three passes, mean |speed error| (km/h), mean shown sigma (km/h), mean |closest-distance error| (m)
+  // 'amb': three ambulances (each with its own siren), the same three numbers; the speed is the one at closest approach
   run(i) {
     const b = this.cases[i], fs = 48000, c = soundSpeed(20), p = Object.assign({ c }, b.p), buf = new Float32Array(960);
+    if (b.k === 'amb') {
+      const g = new SirenGen(fs, p), S = new Siren(fs), W = new SirenWatch(); let next = 0.5;
+      for (let n = 0; n < 3 * p.period * fs; n += buf.length) { g.fill(buf); S.push(buf); if (S.t >= next) { next += 0.5; W.check(S, c); } }
+      const F = W.found.filter(q => Math.abs(q.tc - g.truth(q.tc).tc) < 1.5); if (!F.length) return { v: NaN, s: NaN, x: NaN, unit: 'km/h', n: 0 };
+      const ev = F.reduce((a, q) => a + Math.abs(q.v - p.v), 0) / F.length, es = F.reduce((a, q) => a + q.sv, 0) / F.length, ed = F.reduce((a, q) => a + Math.abs(q.d - p.d), 0) / F.length;
+      return { v: ev * 3.6, s: es * 3.6, x: ed, unit: 'km/h', n: F.length };
+    }
     if (b.k === 'ref') {
       const g = new MoveGen(fs, p), En = new Tracker(fs, { Wv: 0.2 }); let done = false;
       for (let n = 0; n < 15 * fs; n += buf.length) { g.fill(buf); En.push(buf); if (!done && En.t >= 2.9) { done = true; En.calibrate(0.9, 2.85); } }
@@ -799,6 +1213,6 @@ const bench = {
   },
 };
 
-return { bench, Tracker, MoveGen, PassGen, PassWatch, motion, passModel, passPhase, passFit, findPass, vFromRatio, dvdr, soundSpeed, fft, rng, bessel4, gd0 };
+return { bench, Siren, SirenWatch, SirenGen, sirenFit, sirenTones, sirenG, sirenTau, median, Tracker, MoveGen, PassGen, PassWatch, motion, passModel, passPhase, passFit, findPass, vFromRatio, dvdr, soundSpeed, fft, rng, bessel4, gd0 };
 })();
 if (typeof module !== 'undefined') module.exports = DP;

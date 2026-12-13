@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ドップラー速度計</title>
-<meta name="description" content="音の高さのわずかなずれ（ドップラー効果）から、音源やマイクが動く速さと距離を測るブラウザ用ツール。">
+<meta name="description" content="音の高さのわずかなずれ（ドップラー効果）から、音源やマイクが動く速さと距離を測るブラウザ用ツール。救急車のピーポー音から走行速度も測れます。">
 <!--ICONS-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,8 +17,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
 <body>
 <header class="wrap top">
 <div><h1>ドップラー速度計</h1>
-<p class="lead" data-l="ja">近づく音は高く、遠ざかる音は低く聞こえます（ドップラー効果）。そのわずかな高さのずれを、倍音うなり周波数計（Tuner-v2）と同じ「複素うなり」の方法で 1000 分の 1 Hz 以下まで読み取り、音源やマイクが動く速さを測ります。歩く速さはもちろん、手でゆっくり動かす程度の速さや、数 mm の移動まで分かります。</p>
-<p class="lead" data-l="en">An approaching sound is heard higher and a receding one lower (the Doppler effect). This page reads that tiny pitch shift to better than a thousandth of a hertz, with the same "complex beat" method as the Harmonic Beat Frequency Meter (Tuner-v2), and turns it into the speed of the sound source or of the microphone. Walking speed is easy; even a hand moving slowly, or a movement of a few millimetres, shows up.</p></div>
+<p class="lead" data-l="ja">近づく音は高く、遠ざかる音は低く聞こえます（ドップラー効果）。そのわずかな高さのずれを、倍音うなり周波数計（Tuner-v2）と同じ「複素うなり」の方法で 1000 分の 1 Hz 以下まで読み取り、音源やマイクが動く速さを測ります。歩く速さはもちろん、手でゆっくり動かす程度の速さや、数 mm の移動まで分かります。通り過ぎる救急車の走行速度も、ピーポー音から測れます。</p>
+<p class="lead" data-l="en">An approaching sound is heard higher and a receding one lower (the Doppler effect). This page reads that tiny pitch shift to better than a thousandth of a hertz, with the same "complex beat" method as the Harmonic Beat Frequency Meter (Tuner-v2), and turns it into the speed of the sound source or of the microphone. Walking speed is easy; even a hand moving slowly, or a movement of a few millimetres, shows up. It can also tell how fast a passing ambulance was going, from its siren.</p></div>
 <div class="hlinks"><a class="hlink" href="#how">仕組み</a><button type="button" id="lang" class="lang" data-dyn>English</button></div>
 </header>
 
@@ -37,7 +37,9 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
   <div class="seg modes" role="radiogroup" aria-label="測り方">
     <input type="radio" name="mode" id="mode-ref" value="ref" checked><label for="mode-ref">近づく・遠ざかる<small>止まった状態で基準を測ってから動かす</small></label>
     <input type="radio" name="mode" id="mode-pass" value="pass"><label for="mode-pass">すれ違い<small>通り過ぎる音のカーブから速さを出す</small></label>
+    <input type="radio" name="mode" id="mode-amb" value="amb"><label for="mode-amb">救急車<small>ピーポー音から走行速度を出す</small></label>
   </div>
+  <p class="modehint" id="mode-hint" data-dyn></p>
 </section>
 
 <section class="wrap first">
@@ -73,6 +75,21 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
       </dl>
       <div class="calrow"><button type="button" id="p-now" data-dyn>いまの記録で解析</button><button type="button" id="p-clr" class="sec2" data-dyn>記録を消す</button></div>
       <p class="calmsg" id="pmsg" data-dyn></p>
+    </div>
+    <div class="read hide" id="read-amb">
+      <div class="lab">救急車の速さ<span id="a-when" data-dyn></span></div>
+      <div class="big"><span id="av" data-dyn>--</span><small data-dyn>km/h</small></div>
+      <div class="pm" id="as" data-dyn>サイレンを待っています</div>
+      <dl class="kv">
+        <div><dt>最接近距離</dt><dd id="a-d" data-dyn>-</dd></div>
+        <div><dt>加速度</dt><dd id="a-a" data-dyn>-</dd></div>
+        <div><dt>ピー（元の音）</dt><dd id="a-fh" data-dyn>-</dd></div>
+        <div><dt>ポー（元の音）</dt><dd id="a-fl" data-dyn>-</dd></div>
+        <div><dt>いまの音</dt><dd id="a-now" data-dyn>-</dd></div>
+        <div><dt>音速 c</dt><dd id="a-c" data-dyn>-</dd></div>
+      </dl>
+      <div class="calrow"><button type="button" id="a-go" data-dyn>いまの記録で解析</button><button type="button" id="a-clr" class="sec2" data-dyn>記録を消す</button></div>
+      <p class="calmsg" id="amsg" data-dyn></p>
     </div>
     <div class="cmp" id="truth">
       <div><span id="tv-l" data-dyn>テスト信号の真の値</span><b id="tv" data-dyn>--</b><i id="te" data-dyn></i></div>
@@ -119,6 +136,24 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         </div>
         <p class="msg">音を出しながら直線上を一定の速さで通り過ぎる音源を、遅れ時間まで含めて正確に合成します（距離による音の減衰も入っています）。</p>
       </div>
+      <div id="g-amb" class="hide">
+        <div class="fields">
+          <label>速さ (km/h)<input id="y-v" type="number" step="1" min="5" max="150" value="50"></label>
+          <label>最接近距離 (m)<input id="y-d" type="number" step="0.5" min="1" max="60" value="6"></label>
+          <label>速さの変化<select id="y-a"><option value="0" selected>一定</option><option value="-1.5">減速（−1.5 m/s²）</option><option value="1">加速（+1.0 m/s²）</option></select></label>
+          <label class="wide">サイレンの個体差<select id="y-vary">
+            <option value="0">標準どおり（960 / 770 Hz・0.65 秒ずつ）</option>
+            <option value="1" selected>少し違う（高さ ±1%・長さ ±5%・すき間やビブラートも車ごと）</option>
+            <option value="2">大きく違う（高さ ±4%・長さ ±15%）</option>
+          </select></label>
+          <label>雑音 SNR <span class="val" id="y-snr-v" data-dyn>25 dB</span><input id="y-snr" type="range" min="-10" max="41" step="1" value="25" aria-describedby="y-snr-v"></label>
+          <label>通過の間隔<select id="y-per"><option value="14">14 秒</option><option value="18" selected>18 秒</option><option value="24">24 秒</option></select></label>
+          <label class="chk"><input id="y-wail" type="checkbox">交差点のウー音を入れる</label>
+          <label class="chk"><input id="y-gr" type="checkbox">地面の反射あり</label>
+        </div>
+        <p class="msg" data-l="ja">通過のたびに別の救急車になります。「標準どおり」以外では、ピーとポーの高さ・長さ・音のすき間・ビブラート（高さの揺れか音量の揺れか、その深さ）・音色が車ごとにランダムに変わります。速さは最接近の瞬間の値です。</p>
+        <p class="msg" data-l="en">Every pass is a different ambulance. Except for "Standard", the pitch and length of pee and poh, the gap between them, the vibrato (of pitch or of loudness, and how deep) and the timbre change randomly from vehicle to vehicle. The speed is the one at the moment of closest approach.</p>
+      </div>
       <div class="fields" style="margin-top:12px"><label class="chk"><input id="g-mon" type="checkbox">スピーカーで鳴らす</label></div>
     </div>
     <div id="p-mic" class="hide">
@@ -139,6 +174,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
   </details>
   <details class="sec panel" id="d-set">
     <summary><h2>測定の設定</h2><span class="sub">気温・動いているもの・窓・倍音・帯域</span></summary>
+    <p class="msg amb-only" data-l="ja">救急車モードで使う設定は気温だけです（動いているのは救急車、窓や倍音は自動で決めます）。</p>
+    <p class="msg amb-only" data-l="en">In ambulance mode only the temperature is used (the ambulance is what moves; window and harmonics are chosen automatically).</p>
     <div class="opts">
       <div class="opt">
         <label for="s-temp">気温 (°C)</label>
@@ -146,37 +183,37 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <p class="help" data-l="ja">音速は気温で変わり、1 °C で約 0.18% 変わります。測った速さもちょうどその割合でずれるので、できるだけ実際の気温を入れてください。湿度の影響は 0.1〜0.3% 程度で、ここでは乾いた空気として計算します。</p>
         <p class="help" data-l="en">The speed of sound changes with temperature, by about 0.18% per °C, and every measured speed scales with it. Enter the real air temperature if you can. Humidity adds only 0.1–0.3%; dry air is assumed here.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-mv">動いているもの</label>
         <div class="ctl"><select id="s-mv"><option value="src" selected>音源</option><option value="obs">この端末（マイク）</option></select></div>
         <p class="help" data-l="ja">ドップラー効果の式は、どちらが空気に対して動くかで少し違います。<b>音源</b>：近づく車、振った音叉、もう1台のスマホを持って歩く人など。<b>この端末</b>：止まったスピーカーに向かってこの端末を持って歩くとき。人が歩く程度の速さでは差は 0.5% 以下ですが、時速 100 km では約 8% 違います。</p>
         <p class="help" data-l="en">The Doppler formula differs slightly depending on which one moves through the air. <b>Sound source</b>: a passing car, a swung tuning fork, someone walking with a second phone. <b>This device</b>: you walk with this device toward a fixed loudspeaker. At walking speed the difference is below 0.5%; at 100 km/h it is about 8%.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-W">速さを出す窓</label>
         <div class="ctl"><select id="s-W"><option value="0.1">0.1 秒</option><option value="0.2" selected>0.2 秒</option><option value="0.5">0.5 秒</option><option value="1">1 秒</option></select></div>
         <p class="help" data-l="ja">何秒ぶんの位相の動きから1つの速さを出すか。<b>長くする</b>：ゆっくりした動きを細かく見たいとき、雑音が多いとき。誤差は窓の長さの約1.5乗に反比例して小さくなります。<b>短くする</b>：速さがすばやく変わる動き（振る、跳ねる）を追いたいとき。</p>
         <p class="help" data-l="en">How many seconds of phase go into one speed value. <b>Longer</b>: slow movements in fine detail, or a noisy place; the error falls roughly with the window length to the power 1.5. <b>Shorter</b>: movements whose speed changes quickly (swinging, bouncing).</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-calT">基準を測る時間</label>
         <div class="ctl"><select id="s-calT"><option value="1">1 秒</option><option value="2" selected>2 秒</option><option value="4">4 秒</option></select></div>
         <p class="help" data-l="ja">「静止して基準を測る」で、止まったまま測る時間。長いほど基準が正確になり、動いた距離が時間とともにずれにくくなります。そのあいだは音源もこの端末も動かさないでください。</p>
         <p class="help" data-l="en">How long "Measure the reference at rest" listens. A longer time gives a more exact reference, so the distance drifts less over time. Keep both the source and this device still meanwhile.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-f0">基準の周波数を数値で</label>
         <div class="ctl"><input id="s-f0" type="number" step="0.001" min="20" max="16000" placeholder="空欄：止まって測る"></div>
         <p class="help" data-l="ja">音源の周波数（基本の高さ）が正確に分かっているときに入力します。止まった状態で基準を測らなくても、音を捉えるとすぐに速さと動いた距離が出ます（走ってくる音源など）。ただし、この端末と音源の時計のずれ（ふつう ±20 ppm 程度）がそのまま誤差になり、速さで ±7 mm/s ほど、距離では 1 秒あたり 7 mm ほどずつずれていきます。入力している間は「静止して基準を測る」は使えません。空欄にすると、止まって測る方法に戻ります。</p>
         <p class="help" data-l="en">Enter the source frequency (its fundamental) if you know it exactly. Speed and distance then appear as soon as the sound is caught, without a still period (for something already moving toward you, say). The clock difference between this device and the source (typically ±20 ppm) becomes error, though: about ±7 mm/s in speed, and a distance that drifts by about 7 mm per second. While a value is entered, "Measure the reference at rest" is off; empty the field to go back to measuring at rest.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-K">使う倍音の上限</label>
         <div class="ctl"><select id="s-K"><option value="1">1（基本波のみ）</option><option value="4">4</option><option value="8">8</option><option value="12" selected>12</option><option value="16">16</option></select></div>
         <p class="help" data-l="ja">何番目の倍音まで使うか。ドップラー効果ではすべての倍音が同じ割合でずれるので、倍音が多いほど精度が上がり、反射で一部の倍音が弱まっても途切れにくくなります。高い倍音が雑音に埋もれるときは減らします。</p>
         <p class="help" data-l="en">How many harmonics to use. The Doppler effect shifts every harmonic by the same ratio, so more harmonics mean better precision and fewer dropouts when echoes weaken some of them. Reduce it when the high harmonics drown in noise.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-fc">うなりの帯域</label>
         <div class="ctl"><select id="s-fc"><option value="10">±10 Hz</option><option value="20" selected>±20 Hz</option><option value="40">±40 Hz</option></select></div>
         <p class="help" data-l="ja">倍音ごとのうなりを通す幅。<b>広くする</b>：急に速さが変わる動きや、高い倍音を追いかけたいとき。<b>狭くする</b>：雑音が多いとき、近くで別の音が鳴っているとき。低い音では自動的に基本波の 1/6 以下に狭めます。</p>
@@ -197,6 +234,10 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
     <div id="sub-pass" class="hide">
       <div class="scroll"><table id="pt"><thead><tr><th>#</th><th>時刻</th><th>速さ (km/h)</th><th>±1σ</th><th>最接近距離 (m)</th><th>元の周波数 (Hz)</th></tr></thead><tbody data-dyn></tbody></table></div>
       <p class="cap" id="pt-cap" data-dyn></p>
+    </div>
+    <div id="sub-amb" class="hide">
+      <div class="scroll"><table id="at"><thead><tr><th>#</th><th>時刻</th><th>速さ (km/h)</th><th>±1σ</th><th>最接近距離 (m)</th><th>加速度 (m/s²)</th><th>ピー (Hz)</th><th>ポー (Hz)</th></tr></thead><tbody data-dyn></tbody></table></div>
+      <p class="cap" id="at-cap" data-dyn></p>
     </div>
   </details>
 </section>
@@ -250,6 +291,28 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <p data-l="en">(the same whichever one moves). Since the sound is rarely heard from far enough away, the whole frequency curve is fitted by least squares instead, for the speed v, the closest distance d, the emitted frequency f₀ and the time of passing.</p>
       </div>
     </div>
+    <div class="amb-how">
+      <h3 data-l="ja">救急車のサイレン（ピーポー音）</h3><h3 data-l="en">The ambulance siren ("pee-poh")</h3>
+      <p data-l="ja">日本の救急車のサイレンは、消防庁の通知（1970 年）で「高低 2 音の繰り返し、高音はおおむね 960 Hz、低音はおおむね 770 Hz、それぞれ 0.65 秒、1 周期 1.3 秒」と決められています。ただし「おおむね」なので、実際の音は車ごと（サイレンアンプの機種や年式）に違います。高さが数 Hz〜数十 Hz ずれている、2 音の長さやあいだのすき間が違う、10 Hz ほどのビブラートが高さの揺れか音量の揺れか、その深さも違う、倍音の多い硬い音から正弦波に近い柔らかい音まである、といった具合です。交差点では、高さが連続して上下する「ウー」音も使われます。</p>
+      <p data-l="en">Japan's ambulance siren is set by a 1970 notice of the Fire and Disaster Management Agency: two alternating tones, the high one "roughly 960 Hz" and the low one "roughly 770 Hz", 0.65 s each, 1.3 s per cycle. "Roughly" matters: real sirens differ from vehicle to vehicle (amplifier model and year). The pitch can be off by a few to a few tens of hertz, the lengths of the two tones and the gap between them vary, the 10 Hz vibrato may wobble the pitch or the loudness and by different amounts, and the timbre ranges from hard and rich in harmonics to almost a pure sine. At crossings a "woo" that sweeps up and down is also used.</p>
+      <p data-l="ja">そこで、960 Hz・770 Hz という値は使わず、次の順に測ります。</p>
+      <p data-l="en">So the values 960 Hz and 770 Hz are never used. Instead:</p>
+      <ol data-l="ja">
+        <li>高さがほぼ一定のまま 0.2〜1.6 秒続く音を探し、ピーやポーの 1 音として切り出します。高さが上下し続けるウー音や、短すぎる音は使いません。</li>
+        <li>1 音ごとに、倍音ごとの複素うなりの位相から 0.05 秒おきの周波数を精密に求めます。ビブラートがあれば、その揺れも正弦波として一緒に当てはめて取り除きます。</li>
+        <li>前後の音より高いものをピー、低いものをポーとします。</li>
+        <li>ピーとポーは同じ車から同じドップラー効果を受けます。そこで 2 本のカーブに、共通の速さ v・最接近距離 d・通過時刻と、その車のピーとポーの元の周波数 F を同時に当てはめます。合わない音（別の音が混ざったものなど）は外して当てはめ直します。速さが変わっていればその加速度も当てはめ（はっきり良くなるときだけ）、最接近の瞬間の速さを表示します。</li>
+      </ol>
+      <ol data-l="en">
+        <li>Sounds whose pitch stays nearly constant for 0.2–1.6 s are cut out as single pee or poh notes. A "woo" that keeps sweeping, or anything too short, is left out.</li>
+        <li>Each note is measured every 0.05 s from the phase of every harmonic's complex beat. A vibrato, if present, is fitted as a sine along with it and so removed.</li>
+        <li>A note higher than its neighbours is a pee, a lower one a poh.</li>
+        <li>Pee and poh come from the same vehicle and share its Doppler effect. Both curves are fitted at once with one speed v, closest distance d and time of passing, plus this vehicle's own emitted pee and poh frequencies F. Notes that do not fit (another sound mixed in, say) are dropped and the fit repeated. If the speed was changing, its acceleration is fitted too (only when that fits clearly better), and the speed shown is the one at the moment of closest approach.</li>
+      </ol>
+      <span class="eq">[[MD:f(t) = \frac{F}{1 - (v/c)\cos\theta}]]</span>
+      <p data-l="ja">θ は、音がサイレンを出た瞬間の、救急車の進む向きと聞く人の方向とのなす角です（近づくとき cos θ > 0）。F はピーかポーの元の周波数です。通過の表には、車ごとに求めたピーとポーの元の周波数も出すので、サイレンの個体差そのものも見えます。</p>
+      <p data-l="en">θ is the angle between the ambulance's heading and the direction to the listener at the moment the sound left the siren (cos θ > 0 while approaching); F is the emitted frequency of pee or poh. The pass table also lists the pee and poh frequencies found for each vehicle, so the differences between sirens become visible too.</p>
+    </div>
     <div class="scroll" style="margin-top:12px"><table class="vs">
       <thead><tr><th></th><th>誤差の原因</th><th>目安と対策</th></tr></thead>
       <tbody>
@@ -259,6 +322,9 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <tr><td>音源</td><td>音源自身の周波数のゆらぎも速さに見える</td><td>電子音や音叉など安定した音で。エンジン音は回転数で変わる</td></tr>
         <tr><td>向き</td><td>視線方向の成分だけが測れる</td><td>まっすぐ近づける・遠ざける</td></tr>
         <tr><td>時計</td><td>端末どうしの時計のずれ（±20 ppm 程度）</td><td>止まった状態で基準を測ると消える</td></tr>
+        <tr><td>救急車</td><td>サイレンの高さ・長さ・音色が車ごとに違う</td><td>決まった値は使わず、車ごとのピー・ポーの高さも当てはめで求める</td></tr>
+        <tr><td>加減速</td><td>交差点の前後では速さが変わる</td><td>加速度も当てはめ、最接近の瞬間の速さを出す</td></tr>
+        <tr><td>道の形</td><td>曲がった道や車線変更は、直線を通るモデルから外れる</td><td>まっすぐな道の、見通しのよい場所で</td></tr>
       </tbody></table></div>
     <p style="margin-top:12px" data-l="ja">複素うなりそのものの説明は <a href="https://benesuta.github.io/Tuner-v2/how.html">Tuner-v2 の「仕組みと計算方法」</a>にあります。</p>
     <p style="margin-top:12px" data-l="en">The complex beat itself is explained in <a href="https://benesuta.github.io/Tuner-v2/how.html#en">Tuner-v2's "How it works"</a>.</p>
@@ -268,8 +334,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
 <section class="wrap band fold" id="bench">
   <details class="sec" id="d-bench">
     <summary><h2>精度テスト</h2><span class="sub">真の値が分かっている合成信号で確かめる</span></summary>
-    <p data-l="ja">遅れ時間まで含めて正確に合成した信号で、真の速さ・距離と比べます。「近づく・遠ざかる」は 15 秒（最初の 3 秒で基準を測る）、窓 0.2 秒の速さの RMS 誤差と、最後の時点での距離の誤差です。「すれ違い」は 3 回の通過の平均誤差です。</p>
-    <p data-l="en">Signals are synthesised exactly, travel time included, and compared with the true speed and distance. "Approach / recede": 15 s (reference from the first 3 s); RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes.</p>
+    <p data-l="ja">遅れ時間まで含めて正確に合成した信号で、真の速さ・距離と比べます。「近づく・遠ざかる」は 15 秒（最初の 3 秒で基準を測る）、窓 0.2 秒の速さの RMS 誤差と、最後の時点での距離の誤差です。「すれ違い」は 3 回の通過の平均誤差です。「救急車」は 3 台（それぞれ別のサイレン）の平均誤差で、速さは最接近の瞬間の値と比べます。</p>
+    <p data-l="en">Signals are synthesised exactly, travel time included, and compared with the true speed and distance. "Approach / recede": 15 s (reference from the first 3 s); RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes. "Ambulance": mean error over three vehicles, each with its own siren; the speed is compared at the moment of closest approach.</p>
     <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>速さの誤差</th><th>表示した ±1σ</th><th>距離の誤差</th></tr></thead><tbody data-dyn></tbody></table></div>
     <p class="msg" id="bt-msg" data-dyn></p>
     <button id="bt-go" type="button" data-dyn>このブラウザで再計算</button>

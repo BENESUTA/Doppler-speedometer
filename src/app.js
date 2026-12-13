@@ -39,6 +39,16 @@ const ST = {
   '時計': 'Clocks', '端末どうしの時計のずれ（±20 ppm 程度）': 'the clocks of two devices differ (about ±20 ppm)', '止まった状態で基準を測ると消える': 'gone once a reference is measured at rest',
   '精度テスト': 'Accuracy test', '真の値が分かっている合成信号で確かめる': 'checked against synthetic signals with a known truth',
   '条件': 'Condition', '速さの誤差': 'Speed error', '表示した ±1σ': 'Shown ±1σ', '距離の誤差': 'Distance error',
+  '救急車': 'Ambulance', 'ピーポー音から走行速度を出す': 'its speed from the pee-poh siren',
+  '救急車の速さ': 'Ambulance speed', '加速度': 'Acceleration', 'ピー（元の音）': 'Pee (emitted)', 'ポー（元の音）': 'Poh (emitted)', 'いまの音': 'Sound now',
+  '速さの変化': 'Change of speed', '一定': 'Constant', '減速（−1.5 m/s²）': 'Slowing (−1.5 m/s²)', '加速（+1.0 m/s²）': 'Speeding up (+1.0 m/s²)',
+  'サイレンの個体差': 'Differences between sirens', '標準どおり（960 / 770 Hz・0.65 秒ずつ）': 'Standard (960 / 770 Hz, 0.65 s each)',
+  '少し違う（高さ ±1%・長さ ±5%・すき間やビブラートも車ごと）': 'A little different (pitch ±1%, length ±5%, gaps and vibrato per vehicle)', '大きく違う（高さ ±4%・長さ ±15%）': 'Very different (pitch ±4%, length ±15%)',
+  '14 秒': '14 s', '18 秒': '18 s', '24 秒': '24 s', '交差点のウー音を入れる': 'Add the "woo" used at crossings',
+  '加速度 (m/s²)': 'Acceleration (m/s²)', 'ピー (Hz)': 'Pee (Hz)', 'ポー (Hz)': 'Poh (Hz)',
+  'サイレンの高さ・長さ・音色が車ごとに違う': "each vehicle's siren differs in pitch, length and timbre", '決まった値は使わず、車ごとのピー・ポーの高さも当てはめで求める': "no fixed values: each vehicle's pee and poh are fitted too",
+  '加減速': 'Speed changes', '交差点の前後では速さが変わる': 'the speed changes around crossings', '加速度も当てはめ、最接近の瞬間の速さを出す': 'the acceleration is fitted too; the speed at closest approach is shown',
+  '道の形': 'Road shape', '曲がった道や車線変更は、直線を通るモデルから外れる': 'a bend or a lane change departs from the straight-line model', 'まっすぐな道の、見通しのよい場所で': 'on a straight road with a clear view',
 };
 // ---------- language: text written by the script ----------
 const TX = {
@@ -77,9 +87,21 @@ const TX = {
     truth_ref: 'テスト信号の真の速さ', truth_pass: 'テスト信号の真の値', err: e => `誤差 ${e}`, tr_pass: (v, d) => `${v} km/h ・ ${d} m`,
     c_val: c => `音速 ${c} m/s`, n_used: (n, m) => `${n} / ${m} 本`,
     tone_go: '鳴らす', tone_stop: '止める', tone_now: f => `${f} Hz を再生中`,
-    bt_run: (n, i) => `計算中：${n}（${i}）…`, bt_done: s => `このブラウザで再計算しました（${s} 秒）。`, bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（20 秒ほど）。', bt_go: 'このブラウザで再計算',
+    bt_run: (n, i) => `計算中：${n}（${i}）…`, bt_done: s => `このブラウザで再計算しました（${s} 秒）。`, bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（30 秒ほど）。', bt_go: 'このブラウザで再計算',
     f0_ph: '空欄：止まって測る', passes: n => `${n} 回`, ago: s => `${s} 秒前`,
-    bench: ['手でゆっくり往復 1 kHz・倍音4・SNR 30 dB', '歩いて往復 2 kHz 正弦波・SNR 20 dB・時計 +40 ppm', '走って往復 440 Hz・倍音12・SNR 10 dB', '大きく振る 300 Hz・倍音16・SNR 10 dB（マイクが動く）', '雑音が強い 600 Hz・倍音8・SNR −5 dB', 'すれ違い 54 km/h・5 m・400 Hz・SNR 20 dB', 'すれ違い 100 km/h・8 m・500 Hz・SNR 20 dB', 'すれ違い 自転車 14.4 km/h・2 m', 'すれ違い 54 km/h・地面の反射あり'],
+    bench: ['手でゆっくり往復 1 kHz・倍音4・SNR 30 dB', '歩いて往復 2 kHz 正弦波・SNR 20 dB・時計 +40 ppm', '走って往復 440 Hz・倍音12・SNR 10 dB', '大きく振る 300 Hz・倍音16・SNR 10 dB（マイクが動く）', '雑音が強い 600 Hz・倍音8・SNR −5 dB', 'すれ違い 54 km/h・5 m・400 Hz・SNR 20 dB', 'すれ違い 100 km/h・8 m・500 Hz・SNR 20 dB', 'すれ違い 自転車 14.4 km/h・2 m', 'すれ違い 54 km/h・地面の反射あり',
+      '救急車 50 km/h・6 m・標準のサイレン・SNR 25 dB', '救急車 50 km/h・車ごとに大きく違うサイレン（±4%）・SNR 15 dB', '救急車 40 km/h で減速中（−1.5 m/s²）・ウー音あり', '救急車 80 km/h・12 m・地面の反射あり'],
+    hint_ref: '止まった状態で基準を測ってから動かす', hint_pass: '通り過ぎる音のカーブから速さを出す', hint_amb: 'ピーポー音から走行速度を出す',
+    amb_wait: 'サイレンを待っています', amb_listen: 'ピーポー音を聞いています', amb_woo: 'ウー音は使いません（ピーポー音で測ります）',
+    pee: f => `ピー ${f} Hz`, poh: f => `ポー ${f} Hz`, tone_f: f => `${f} Hz`, woo_s: 'ウー（高さが変わり続ける音）',
+    acc_none: '一定とみなした', acc_dn: a => `${a} m/s²（減速中）`, acc_up: a => `${a} m/s²（加速中）`,
+    amb_tones: (h, l, dh, dl) => `この車のサイレン：ピー ${h} Hz・ポー ${l} Hz（標準の 960 / 770 Hz から ${dh}・${dl}）`,
+    amb_hint: '救急車が通り過ぎて 1 秒ほどすると、自動で解析します。歩道など安全な場所から、救急車の通行を妨げないように測ってください。',
+    amb_none: '解析できる通過が見つかりませんでした（通り過ぎる前後に、ピーポーが数回ずつ聞こえているか確かめてください）', amb_manual: '最後の通過を手動で解析しました',
+    main_amb: 'サイレンの周波数', sub_amb: '通過した救急車', sub_amb_s: '車ごとにサイレンの高さも求めます',
+    cap_amb: '細い線は 20 ミリ秒ごとの音の高さ、点は 1 音ごとに精密に測った周波数（黒丸がピー、白丸がポー。ビブラートは除いてあります）。朱色の線は通過ごとに当てはめたカーブ（上がピー、下がポー）、縦の点線が最接近の時刻です。',
+    at_cap: '左端の朱色の印は最新の通過です。ピーとポーは、その車のサイレンが止まって聞いたときの高さです。',
+    f_amb: s => `いま：${s}`, truth_amb: e => `テスト信号の真の値（${e}）`,
   },
   en: {
     title: 'Doppler Speedometer', langBtn: '日本語', start: 'Start', stop: 'Stop',
@@ -116,9 +138,21 @@ const TX = {
     truth_ref: 'True speed of the test signal', truth_pass: 'True values of the test signal', err: e => `error ${e}`, tr_pass: (v, d) => `${v} km/h · ${d} m`,
     c_val: c => `speed of sound ${c} m/s`, n_used: (n, m) => `${n} of ${m}`,
     tone_go: 'Play', tone_stop: 'Stop', tone_now: f => `Playing ${f} Hz`,
-    bt_run: (n, i) => `Computing: ${n} (${i})…`, bt_done: s => `Recomputed in this browser (${s} s).`, bt_info: 'The table was computed in advance with the same code as this page. The button recomputes it in this browser (about 20 s).', bt_go: 'Recompute in this browser',
+    bt_run: (n, i) => `Computing: ${n} (${i})…`, bt_done: s => `Recomputed in this browser (${s} s).`, bt_info: 'The table was computed in advance with the same code as this page. The button recomputes it in this browser (about 30 s).', bt_go: 'Recompute in this browser',
     f0_ph: 'empty: measure at rest', passes: n => `${n}`, ago: s => `${s} s ago`,
-    bench: ['Hand back and forth, 1 kHz, 4 harmonics, SNR 30 dB', 'Walk and back, 2 kHz sine, SNR 20 dB, clock +40 ppm', 'Run and back, 440 Hz, 12 harmonics, SNR 10 dB', 'Swing, 300 Hz, 16 harmonics, SNR 10 dB (microphone moves)', 'Heavy noise, 600 Hz, 8 harmonics, SNR −5 dB', 'Pass-by 54 km/h, 5 m, 400 Hz, SNR 20 dB', 'Pass-by 100 km/h, 8 m, 500 Hz, SNR 20 dB', 'Pass-by bicycle 14.4 km/h, 2 m', 'Pass-by 54 km/h with a ground reflection'],
+    bench: ['Hand back and forth, 1 kHz, 4 harmonics, SNR 30 dB', 'Walk and back, 2 kHz sine, SNR 20 dB, clock +40 ppm', 'Run and back, 440 Hz, 12 harmonics, SNR 10 dB', 'Swing, 300 Hz, 16 harmonics, SNR 10 dB (microphone moves)', 'Heavy noise, 600 Hz, 8 harmonics, SNR −5 dB', 'Pass-by 54 km/h, 5 m, 400 Hz, SNR 20 dB', 'Pass-by 100 km/h, 8 m, 500 Hz, SNR 20 dB', 'Pass-by bicycle 14.4 km/h, 2 m', 'Pass-by 54 km/h with a ground reflection',
+      'Ambulance 50 km/h, 6 m, standard siren, SNR 25 dB', 'Ambulance 50 km/h, sirens very different per vehicle (±4%), SNR 15 dB', 'Ambulance at 40 km/h slowing (−1.5 m/s²), with "woo"', 'Ambulance 80 km/h, 12 m, ground reflection'],
+    hint_ref: 'measure a reference at rest, then move', hint_pass: 'speed from the curve of a sound going past', hint_amb: 'its speed from the pee-poh siren',
+    amb_wait: 'Waiting for a siren', amb_listen: 'Listening to the pee-poh', amb_woo: 'The "woo" is not used (the pee-poh is)',
+    pee: f => `Pee ${f} Hz`, poh: f => `Poh ${f} Hz`, tone_f: f => `${f} Hz`, woo_s: 'Woo (pitch keeps sweeping)',
+    acc_none: 'taken as constant', acc_dn: a => `${a} m/s² (slowing)`, acc_up: a => `${a} m/s² (speeding up)`,
+    amb_tones: (h, l, dh, dl) => `This vehicle's siren: pee ${h} Hz, poh ${l} Hz (${dh}, ${dl} from the standard 960 / 770 Hz)`,
+    amb_hint: 'About a second after an ambulance goes past, it is analysed automatically. Measure from a safe place such as the pavement, and never get in an ambulance\'s way.',
+    amb_none: 'No pass that can be analysed was found (check that the pee-poh was heard several times before and after it went past)', amb_manual: 'The last pass was analysed by hand',
+    main_amb: 'Siren frequency', sub_amb: 'Ambulances that passed', sub_amb_s: "with each vehicle's own siren pitches",
+    cap_amb: 'Thin line: the pitch every 20 ms. Dots: each note measured precisely (filled: pee, open: poh; vibrato removed). Vermilion: the curves fitted to each pass (upper: pee, lower: poh). Dotted vertical line: the moment of closest approach.',
+    at_cap: "The vermilion mark on the left is the newest pass. Pee and poh are that vehicle's siren as it would sound standing still.",
+    f_amb: s => `Now: ${s}`, truth_amb: e => `True values of the test signal (${e})`,
   },
 };
 let LG = (() => { const h = location.hash.slice(1); if (h === 'en' || h === 'ja') return h; try { const v = localStorage.getItem('dsm-lang'); if (v === 'en' || v === 'ja') return v; } catch (e) {} return /^ja/i.test(navigator.language || '') ? 'ja' : 'en'; })();
@@ -139,6 +173,7 @@ let E = null, FS = 48000, src = 'gen', mode = 'ref', running = false, gen = null
 let actx = null, nextPlay = 0, t0 = 0, produced = 0, mic = null, seen = -1;
 let cal = null, calRun = null, autoCal = false, zeroD = 0, zeroTruth = 0, calLost = false, refD = null;
 let watch = new DP.PassWatch(), passes = [], nextCheck = 0, truthCache = new Map();
+let SE = null, SW = null;   // ambulance mode: siren analyser and pass watcher
 
 // ---------- settings ----------
 const S = () => {
@@ -149,12 +184,13 @@ const MOVES = { hand: { motion: 'osc', A: 0.5, P: 3 }, walk: { motion: 'shuttle'
 const snrOf = id => +$(id).value > 40 ? Infinity : +$(id).value;
 const G = () => mode === 'ref'
   ? Object.assign({ F0: Math.min(8000, Math.max(100, +$('g-f').value || 1000)), nh: +$('g-nh').value, snr: snrOf('g-snr'), ppm: +$('g-ppm').value, mover: S().mover, c: S().c, rest: 3, R0: 3, seed: 5 }, MOVES[$('g-mo').value])
-  : { F0: Math.min(4000, Math.max(100, +$('q-f').value || 400)), nh: +$('q-nh').value, snr: snrOf('q-snr'), v: Math.max(0.5, (+$('q-v').value || 54) / 3.6), d: Math.max(0.5, +$('q-d').value || 5), period: +$('q-per').value, ground: $('q-gr').checked ? 0.6 : 0, mover: S().mover, c: S().c, seed: 7 };
-const KEEP = ['s-temp', 's-mv', 's-W', 's-calT', 's-f0', 's-K', 's-fc', 'g-mo', 'g-f', 'g-nh', 'g-snr', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-snr', 'q-per', 'q-gr', 'o-f', 'o-w', 'o-v'];
+  : mode === 'pass' ? { F0: Math.min(4000, Math.max(100, +$('q-f').value || 400)), nh: +$('q-nh').value, snr: snrOf('q-snr'), v: Math.max(0.5, (+$('q-v').value || 54) / 3.6), d: Math.max(0.5, +$('q-d').value || 5), period: +$('q-per').value, ground: $('q-gr').checked ? 0.6 : 0, mover: S().mover, c: S().c, seed: 7 }
+  : { v: Math.min(150, Math.max(5, +$('y-v').value || 50)) / 3.6, d: Math.min(60, Math.max(1, +$('y-d').value || 6)), a: +$('y-a').value || 0, vary: +$('y-vary').value, snr: snrOf('y-snr'), period: +$('y-per').value, wail: $('y-wail').checked, ground: $('y-gr').checked ? 0.5 : 0, c: S().c, seed: 11 };
+const KEEP = ['s-temp', 's-mv', 's-W', 's-calT', 's-f0', 's-K', 's-fc', 'g-mo', 'g-f', 'g-nh', 'g-snr', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-snr', 'q-per', 'q-gr', 'y-v', 'y-d', 'y-a', 'y-vary', 'y-snr', 'y-per', 'y-wail', 'y-gr', 'o-f', 'o-w', 'o-v'];
 try { const v = JSON.parse(localStorage.getItem('dsm') || 'null'); if (v) for (const k in v) { const el = $(k); if (el) { if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } } } catch (e) {}
-try { const m = localStorage.getItem('dsm-mode'); if (m === 'pass') { mode = 'pass'; $('mode-pass').checked = true; } } catch (e) {}
+try { const m = localStorage.getItem('dsm-mode'); if (m === 'pass' || m === 'amb') { mode = m; $('mode-' + m).checked = true; } } catch (e) {}
 const remember = () => { try { const v = {}; for (const id of KEEP) { const el = $(id); v[id] = el.type === 'checkbox' ? el.checked : el.value; } localStorage.setItem('dsm', JSON.stringify(v)); } catch (e) {} };
-const snrLabel = () => { for (const id of ['g-snr', 'q-snr']) sv($(id + '-v'), +$(id).value > 40 ? t('snr_none') : $(id).value + ' dB'); };
+const snrLabel = () => { for (const id of ['g-snr', 'q-snr', 'y-snr']) sv($(id + '-v'), +$(id).value > 40 ? t('snr_none') : $(id).value + ' dB'); };
 const cLabel = () => sv($('s-c'), t('c_val', S().c.toFixed(1)));
 
 // ---------- audio out (monitor of the test signal / file) ----------
@@ -169,8 +205,10 @@ function play(buf) {
 
 // ---------- engine and sources ----------
 function newEngine(fs) {
-  const s = S(); FS = fs; E = new DP.Tracker(fs, { K: s.K, fc: s.fc, Wv: s.W, fmax: 8000 });
+  const s = S(); FS = fs;
   watch = new DP.PassWatch(); passes = []; nextCheck = 0; cal = null; calRun = null; calLost = false; refD = null; zeroD = 0; zeroTruth = 0; truthCache = new Map(); seen = -1;
+  if (mode === 'amb') { E = null; SE = new DP.Siren(fs); SW = new DP.SirenWatch(); autoCal = false; ambTable(); say($('amsg'), null); return; }
+  SE = null; SW = null; E = new DP.Tracker(fs, { K: s.K, fc: s.fc, Wv: s.W, fmax: 8000 });
   if (s.f0) E.setFollow(s.f0, true);   // a reference entered as a number: speed and distance start as soon as the sound is caught
   autoCal = src === 'gen' && mode === 'ref' && !s.f0; passTable(); calMsg();
 }
@@ -185,7 +223,12 @@ function tick() {
     if (src === 'file' && filePos >= fileBuf.length) { stop(); setStat('st_file_end'); return; }
   }
 }
-function feed(buf) { if (!E) return; E.push(buf); after(); }
+function feed(buf) { if (SE) { SE.push(buf); afterAmb(); return; } if (!E) return; E.push(buf); after(); }
+// ambulance mode: look for a completed pass twice a second
+function afterAmb() {
+  if (SE.t < nextCheck) return; nextCheck = SE.t + 0.5;
+  const r = SW.check(SE, S().c); if (r) { ambTable(); ambMsg(r.pass); }
+}
 // work that follows the engine: calibration windows and pass detection
 function after() {
   const s = S();
@@ -203,7 +246,7 @@ function doCal(a, b) {
   calMsg(r ? null : 'cal_ng');
 }
 function feedStart() { t0 = performance.now(); produced = 0; nextPlay = 0; timer = setInterval(tick, 20); }
-function newGen() { gen = mode === 'ref' ? new DP.MoveGen(48000, G()) : new DP.PassGen(48000, G()); }
+function newGen() { gen = mode === 'ref' ? new DP.MoveGen(48000, G()) : mode === 'pass' ? new DP.PassGen(48000, G()) : new DP.SirenGen(48000, G()); }
 async function start() {
   stop(true);
   if (src === 'gen') { newGen(); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); setStat('st_gen'); }
@@ -297,16 +340,17 @@ $('s-f0').addEventListener('change', () => {
   if (E) { cal = null; calRun = null; calLost = false; refD = null; zeroD = 0; zeroTruth = 0; E.setFollow(f0, true); }
   calMsg(); draw(true);
 });
-for (const id of ['g-mo', 'g-f', 'g-nh', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-per', 'q-gr']) $(id).addEventListener('change', () => { remember(); restartGen(); });
-for (const id of ['g-snr', 'q-snr']) { $(id).addEventListener('input', snrLabel); $(id).addEventListener('change', () => { remember(); restartGen(); }); }
+for (const id of ['g-mo', 'g-f', 'g-nh', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-per', 'q-gr', 'y-v', 'y-d', 'y-a', 'y-vary', 'y-per', 'y-wail', 'y-gr']) $(id).addEventListener('change', () => { remember(); restartGen(); });
+for (const id of ['g-snr', 'q-snr', 'y-snr']) { $(id).addEventListener('input', snrLabel); $(id).addEventListener('change', () => { remember(); restartGen(); }); }
 $('g-mon').addEventListener('change', () => { if ($('g-mon').checked) audio(); });
 $('f-mon').addEventListener('change', () => { if ($('f-mon').checked) audio(); });
 function setMode(m) {
-  mode = m; try { localStorage.setItem('dsm-mode', m); } catch (e) {}
-  $('read-ref').classList.toggle('hide', m !== 'ref'); $('read-pass').classList.toggle('hide', m !== 'pass');
-  $('g-ref').classList.toggle('hide', m !== 'ref'); $('g-pass').classList.toggle('hide', m !== 'pass');
-  $('sub-ref').classList.toggle('hide', m !== 'ref'); $('sub-pass').classList.toggle('hide', m !== 'pass');
-  heads(); if (src === 'gen' && running) start(); else draw(true);
+  const was = mode; mode = m; try { localStorage.setItem('dsm-mode', m); } catch (e) {}
+  for (const k of ['ref', 'pass', 'amb']) for (const p of ['read-', 'g-', 'sub-']) $(p + k).classList.toggle('hide', m !== k);
+  document.body.classList.toggle('amb', m === 'amb'); say($('mode-hint'), 'hint_' + m);
+  heads();
+  if (src === 'gen' && running) start();
+  else { if (running && (was === 'amb') !== (m === 'amb')) newEngine(FS); draw(true); }   // the microphone or file keeps going
 }
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => setMode(r.value)));
 
@@ -394,9 +438,45 @@ function readPass() {
   const fa = P.mover === 'obs' ? P.F * (1 + P.v / s.c) : P.F * s.c / (s.c - P.v), fr = P.mover === 'obs' ? P.F * (1 - P.v / s.c) : P.F * s.c / (s.c + P.v);
   sv($('p-fa'), fa.toFixed(2) + ' Hz'); sv($('p-fr'), fr.toFixed(2) + ' Hz');
 }
+const toneName = st => st.tone === 0 ? t('pee', st.f.toFixed(1)) : st.tone === 1 ? t('poh', st.f.toFixed(1)) : t('tone_f', st.f.toFixed(1));
+const fmtK = x => x < 0.01 ? x.toFixed(3) : x.toFixed(2);
+function readAmb() {
+  const s = S(), st = SE ? SE.state() : { kind: null };
+  sv($('a-c'), s.c.toFixed(1) + ' m/s');
+  sv($('a-now'), st.kind === 'pp' ? toneName(st) : st.kind === 'woo' ? t('woo_s') : '-');
+  const F = SW ? SW.found : [], P = F[F.length - 1];
+  if (!P) { sv($('av'), '--'); sv($('mini').firstChild, '--'); sv($('mini').lastChild, 'km/h'); sv($('a-when'), '');
+    say($('as'), !running ? null : st.kind === 'woo' ? 'amb_woo' : st.kind === 'pp' ? 'amb_listen' : 'amb_wait');
+    for (const id of ['a-d', 'a-a', 'a-fh', 'a-fl']) sv($(id), '-'); return; }
+  const kmh = P.v * 3.6, sk = Math.max(0.001, P.sv * 3.6), d = Math.max(1, Math.min(2, dec(sk)));
+  sv($('av'), kmh.toFixed(d)); sv($('mini').firstChild, kmh.toFixed(1)); sv($('mini').lastChild, 'km/h');
+  sv($('as'), t('pass_pm', fmtK(sk), P.v.toFixed(d + 1)));
+  sv($('a-when'), t('pass_when', P.n0, Math.max(0, (SE ? SE.t : P.tc) - P.tc).toFixed(0)));
+  sv($('a-d'), P.d.toFixed(P.d < 10 ? 2 : 1) + ' m');
+  sv($('a-a'), P.acc ? t(P.a < 0 ? 'acc_dn' : 'acc_up', sgn(P.a, 2)) : t('acc_none'));
+  sv($('a-fh'), P.F[0].toFixed(2) + ' Hz'); sv($('a-fl'), P.F[1].toFixed(2) + ' Hz');
+}
+function ambMsg(P) {
+  const pc = (x, r) => sgn(Math.round((x / r - 1) * 1000) / 10, 1) + '%';
+  say($('amsg'), 'amb_tones', P.F[0].toFixed(1), P.F[1].toFixed(1), pc(P.F[0], 960), pc(P.F[1], 770));
+}
+function ambTable() {
+  const tb = $('at').tBodies[0], F = SW ? SW.found : [], rows = F.slice(-20).reverse(), now = SE ? SE.t : 0;
+  tb.innerHTML = rows.map((p, i) => `<tr class="${i ? '' : 'new'}"><td>${p.n0}</td><td>${t('ago', Math.max(0, now - p.tc).toFixed(0))}</td><td>${(p.v * 3.6).toFixed(2)}</td><td>${fmtK(p.sv * 3.6)}</td><td>${p.d.toFixed(p.d < 10 ? 2 : 1)}</td><td>${p.acc ? sgn(p.a, 2) : '—'}</td><td>${p.F[0].toFixed(1)}</td><td>${p.F[1].toFixed(1)}</td></tr>`).join('');
+  say($('at-cap'), F.length ? 'at_cap' : 'amb_hint');
+}
 function readTruth() {
   if (src !== 'gen' || !gen) return;
   const s = S();
+  if (mode === 'amb') {
+    if (!(gen instanceof DP.SirenGen)) return;
+    const F = SW ? SW.found : [], P = F[F.length - 1], tr = gen.truth(P ? P.tc : SE ? SE.t : 0);
+    say($('tv-l'), 'truth_amb', (tr.a ? sgn(tr.a, 1) + ' m/s²・' : '') + tr.fh.toFixed(1) + ' / ' + tr.fl.toFixed(1) + ' Hz');
+    sv($('tv'), t('tr_pass', (tr.v * 3.6).toFixed(2), tr.d.toFixed(2)));
+    if (P) { const e = (P.v - tr.v) * 3.6; sv($('te'), t('err', sgn(e, 3) + ' km/h')); sc($('te'), Math.abs(e) < 3 * P.sv * 3.6 + 0.05 ? 'good' : 'bad'); } else sv($('te'), '');
+    return;
+  }
+  if (mode === 'ref' && !(gen instanceof DP.MoveGen) || mode === 'pass' && !(gen instanceof DP.PassGen)) return;
   if (mode === 'ref') {
     say($('tv-l'), 'truth_ref');
     const L = lastTrace(); if (!L) { sv($('tv'), '--'); sv($('te'), ''); return; }
@@ -444,9 +524,39 @@ function rangeOf(vals, minSpan, inc0) {
 }
 function tracePts(fn) { const out = []; if (!E || !E.tn) return out; const N = Math.min(E.tn, E.tcap), tE = E.tT[(E.tn - 1) % E.tcap];
   for (let i = E.tn - N; i < E.tn; i++) { const j = i % E.tcap; if (E.tT[j] < tE - SPAN) continue; const p = fn(j); if (p) out.push(p); } return out; }
+function drawAmb(c, W, H, C, s) {
+  if (!SE || SE.nf < 2) { empty(c, W, H, C, t(running ? 'run' : 'idle')); sv($('main-v'), ''); return; }
+  const tE = SE.t, fr = SE.frames(SPAN), tone = new Map();
+  for (const b of DP.sirenTones(SE.bursts.filter(b => b.t1 > tE - SPAN - 3 && b.nm > 0))) tone.set(b.id, b.tone);
+  const M = SE.recent(SPAN), fits = SW.found.filter(p => p.t1 > tE - SPAN), curve = (p, g, tt) => p.F[g] * DP.sirenG(tt, p.P, p.c || s.c, 0);
+  const vals = M.map(m => m.f); for (const p of fits) for (const g of [0, 1]) vals.push(curve(p, g, p.t0), curve(p, g, p.t1));
+  if (!vals.length) for (const q of fr) if (q.f) vals.push(q.f);
+  const st = SE.state(); sv($('main-v'), st.kind === 'pp' ? t('f_amb', toneName(st)) : st.kind === 'woo' ? t('f_amb', t('woo_s')) : '');
+  if (!vals.length) { empty(c, W, H, C, t('amb_wait')); return; }
+  const [lo, hi] = rangeOf(vals, 60, false), F = frame(c, W, H, C, lo, hi, t('ax_f'), false, tE), sp = hi - lo;
+  c.save(); c.beginPath(); c.rect(F.ml, F.mt, F.pw, F.ph); c.clip();
+  // pitch of every frame (thin), broken at gaps and jumps
+  c.strokeStyle = C.mut; c.lineWidth = 1; c.beginPath(); let pen = false, pf = 0;
+  for (const q of fr) { if (!q.f || q.f < lo - sp || q.f > hi + sp) { pen = false; continue; }
+    const x = F.X(q.t), y = F.Y(q.f); if (pen && Math.abs(Math.log(q.f / pf)) < 0.05) c.lineTo(x, y); else c.moveTo(x, y); pen = true; pf = q.f; }
+  c.stroke();
+  // precise values per note: pee filled, poh open, unassigned grey
+  for (const m of M) { const g = tone.get(m.b); c.beginPath(); c.arc(F.X(m.t), F.Y(m.f), 2.4, 0, 2 * Math.PI);
+    if (g === 0) { c.fillStyle = C.ink; c.fill(); } else if (g === 1) { c.fillStyle = C.bg; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.3; c.stroke(); } else { c.fillStyle = C.mut; c.fill(); } }
+  for (const p of fits) {
+    c.strokeStyle = C.acc; c.lineWidth = 2.5;
+    for (const g of [0, 1]) { c.beginPath(); let first = true;
+      for (let tt = Math.max(p.t0, tE - SPAN); tt <= p.t1 + 1e-9; tt += 0.04) { const x = F.X(tt), y = F.Y(curve(p, g, tt)); if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); }
+      c.stroke(); }
+    const xc = F.X(p.tc); c.strokeStyle = C.ink; c.lineWidth = 1; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(xc, F.mt); c.lineTo(xc, F.mt + F.ph); c.stroke(); c.setLineDash([]);
+    c.fillStyle = C.ink; c.font = '600 13px "Instrument Sans","Noto Sans JP",sans-serif'; c.fillText((p.v * 3.6).toFixed(1) + ' km/h', Math.min(xc + 6, W - F.mr - 80), F.mt + 16); c.font = '13px "Instrument Sans","Noto Sans JP",sans-serif';
+  }
+  c.restore();
+}
 function drawMain() {
   const { c, W, H } = prep($('mc')), C = colors(), s = S();
   heads();
+  if (mode === 'amb') { drawAmb(c, W, H, C, s); return; }
   if (!E || !E.tn) { empty(c, W, H, C, t(running ? 'run' : 'idle')); sv($('main-v'), ''); return; }
   const tE = E.tT[(E.tn - 1) % E.tcap];
   const speedMode = mode === 'ref' && (cal || s.f0);
@@ -515,10 +625,10 @@ function passTable() {
   say($('pt-cap'), passes.length ? 'pt_cap' : 'pass_hint');
 }
 function heads() {
-  const s = S(), speed = mode === 'ref' && (cal || s.f0);
-  say($('main-h'), mode === 'pass' ? 'main_pass' : speed ? 'main_ref' : 'main_freq'); say($('main-sub'), 'main_sub');
-  say($('main-cap'), mode === 'pass' ? 'cap_pass' : speed ? 'cap_ref' : 'cap_freq');
-  say($('sub-h'), mode === 'pass' ? 'sub_pass' : 'sub_ref'); say($('sub-sub'), mode === 'pass' ? 'sub_pass_s' : 'sub_ref_s');
+  const s = S(), speed = mode === 'ref' && (cal || s.f0), A = mode === 'amb';
+  say($('main-h'), A ? 'main_amb' : mode === 'pass' ? 'main_pass' : speed ? 'main_ref' : 'main_freq'); say($('main-sub'), 'main_sub');
+  say($('main-cap'), A ? 'cap_amb' : mode === 'pass' ? 'cap_pass' : speed ? 'cap_ref' : 'cap_freq');
+  say($('sub-h'), A ? 'sub_amb' : mode === 'pass' ? 'sub_pass' : 'sub_ref'); say($('sub-sub'), A ? 'sub_amb_s' : mode === 'pass' ? 'sub_pass_s' : 'sub_ref_s');
   say($('sub-cap'), mode === 'ref' ? 'cap_dist' : null);
 }
 // pass-by buttons
@@ -532,18 +642,26 @@ $('p-now').addEventListener('click', () => {
   passTable(); say($('pmsg'), 'pass_manual'); draw(true);
 });
 $('p-clr').addEventListener('click', () => { watch.clear(); passes = []; passTable(); say($('pmsg'), null); draw(true); });
+// ambulance buttons
+$('a-go').addEventListener('click', () => {
+  const R = SE && SW ? SW.force(SE, S().c) : null;
+  if (!R) { say($('amsg'), 'amb_none'); return; }
+  R.c = S().c; ambTable(); say($('amsg'), 'amb_manual'); draw(true);
+});
+$('a-clr').addEventListener('click', () => { if (SW) SW.clear(SE ? SE.t : 0); ambTable(); say($('amsg'), null); draw(true); });
 
 // ---------- drawing loop: only what is on screen ----------
 const vis = new Set(), io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { vis.add(e.target.id); paint(e.target.id); } else vis.delete(e.target.id); } }, { rootMargin: '120px' });
 const paint = id => { if (id === 'mf') drawMain(); else if (id === 'sf') drawSub(); };
 let lastCalTick = 0;
 function draw(force) {
-  if (!force && (!E || E.ver === seen)) {
-    if (calRun && performance.now() - lastCalTick > 200) { lastCalTick = performance.now(); calMsg(); $('calbar').style.width = Math.min(100, Math.max(0, (E.t - calRun.t0) / (calRun.t1 - calRun.t0) * 100)).toFixed(1) + '%'; }
+  const ev = SE ? SE.nf : E ? E.ver : null;
+  if (!force && (ev === null || ev === seen)) {
+    if (E && calRun && performance.now() - lastCalTick > 200) { lastCalTick = performance.now(); calMsg(); $('calbar').style.width = Math.min(100, Math.max(0, (E.t - calRun.t0) / (calRun.t1 - calRun.t0) * 100)).toFixed(1) + '%'; }
     return;
   }
-  if (E) seen = E.ver;
-  if (mode === 'ref') readRef(); else readPass();
+  if (ev !== null) seen = ev;
+  if (mode === 'ref') readRef(); else if (mode === 'pass') readPass(); else readAmb();
   readTruth();
   $('calbar').style.width = calRun && E ? Math.min(100, Math.max(0, (E.t - calRun.t0) / (calRun.t1 - calRun.t0) * 100)).toFixed(1) + '%' : '0%';
   if (calRun) calMsg();
@@ -553,7 +671,7 @@ const loop = () => { requestAnimationFrame(loop); draw(false); };
 const ro = new ResizeObserver(es => { for (const e of es) if (vis.has(e.target.id)) paint(e.target.id); }); for (const id of ['mf', 'sf']) { ro.observe($(id)); io.observe($(id)); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(true));
 new MutationObserver(() => draw(true)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-setInterval(() => { if (mode === 'pass' && passes.length) { passTable(); } }, 1000);
+setInterval(() => { if (mode === 'pass' && passes.length) passTable(); if (mode === 'amb' && SW && SW.found.length) ambTable(); }, 1000);
 
 // ---------- tone out ----------
 let tone = null;
@@ -611,8 +729,9 @@ function applyLang() {
   for (const a of document.querySelectorAll('a[href^="https://benesuta.github.io/Tuner-v2/how.html"]')) a.href = 'https://benesuta.github.io/Tuner-v2/how.html#' + LG;
   $('s-f0').placeholder = t('f0_ph');
   for (const el of SAID) if (el._say) sv(el, t(el._say[0], ...el._say[1]));
-  setGo(); srcHead(); snrLabel(); cLabel(); heads(); calMsg(); listMics(); passTable(); benchTable(benchRows); toneVol();
+  setGo(); srcHead(); snrLabel(); cLabel(); heads(); calMsg(); listMics(); passTable(); ambTable(); benchTable(benchRows); toneVol();
   sv($('o-go'), t(tone ? 'tone_stop' : 'tone_go')); sv($('bt-go'), t('bt_go')); sv($('zero'), t('zero')); sv($('p-now'), t('pass_now')); sv($('p-clr'), t('pass_clear'));
+  sv($('a-go'), t('pass_now')); sv($('a-clr'), t('pass_clear'));
   dirNow = '#'; draw(true);
 }
 $('lang').addEventListener('click', () => {
@@ -626,7 +745,7 @@ $('lang').addEventListener('click', () => {
 say($('file-msg'), 'file_hint'); say($('bt-msg'), 'bt_info'); setStat('st_ready');
 setMode(mode); applyLang();
 $('truth').classList.toggle('hide', src !== 'gen');
-window.dsEngine = () => E; window.dsState = () => ({ mode, src, running, cal, passes, calRun });
+window.dsEngine = () => E; window.dsSiren = () => SE; window.dsState = () => ({ mode, src, running, cal, passes, calRun, amb: SW ? SW.found : [] });
 start();
 loop();
 })();

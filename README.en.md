@@ -11,6 +11,7 @@ A browser tool that measures how fast a sound source or the microphone moves, an
 
 - **Approach / recede**: measure a reference at rest, then move the source or this device. The line-of-sight speed is shown to millimetres per second, and the distance moved to millimetres.
 - **Pass-by**: the speed and the closest distance of something that passes while sounding a steady tone (a car, a bicycle, a person), from the curve of the frequency. The emitted frequency need not be known.
+- **Ambulance**: the speed and closest distance of a passing Japanese ambulance, from its "pee-poh" siren. Sirens differ from vehicle to vehicle (pitch, length, gaps, vibrato, timbre), so the nominal 960 / 770 Hz are never assumed: each vehicle's own pee and poh are found along with the speed. The "woo" used at crossings is left out automatically, and if the ambulance was speeding up or slowing down, its acceleration is found as well.
 - **Tone out**: play a steady tone from this device as the source for a second device.
 - A test signal (a moving source synthesised exactly, travel time included) and audio files work too. Japanese and English.
 
@@ -34,9 +35,17 @@ If the sound breaks off, measuring resumes with the same reference and the dista
 1. Choose "Pass-by" and press Start.
 2. About a second after something sounding a steady tone goes past, it is analysed automatically and the speed and closest distance appear. "Analyse the recording now" does it by hand.
 
+### Ambulance
+
+1. Choose "Ambulance" and press Start with "Microphone" (a video or recording of an ambulance loaded as an "Audio file" works too).
+2. About a second after an ambulance has gone past, it is analysed automatically: the speed at the moment of closest approach (km/h), the closest distance, the acceleration and that vehicle's pee and poh appear, and each pass is added to the table.
+3. Enter the real air temperature in the measurement settings (the speed changes by about 0.18% per °C).
+
+The pee-poh must be heard a few times both before and after it passes. Stand still by a straight road (this device must not move). **Measure from a safe place such as the pavement, and never get in an ambulance's way.**
+
 ## Accuracy (synthetic signals)
 
-The same computation as the page's "Accuracy test". "Approach / recede": 15 s (reference from the first 3 s), RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes.
+The same computation as the page's "Accuracy test". "Approach / recede": 15 s (reference from the first 3 s), RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes. "Ambulance": mean error over three vehicles, each with its own siren, against the speed at closest approach.
 
 | Condition | Speed error | Shown ±1σ | Distance error |
 |---|---|---|---|
@@ -49,8 +58,12 @@ The same computation as the page's "Accuracy test". "Approach / recede": 15 s (r
 | Pass-by 100 km/h, 8 m, 500 Hz, SNR 20 dB | 0.004 km/h | 0.004 km/h | 1.0 cm |
 | Pass-by bicycle 14.4 km/h, 2 m | 0.002 km/h | 0.002 km/h | 0.2 cm |
 | Pass-by 54 km/h with a ground reflection | 0.018 km/h | 0.011 km/h | 5.8 cm |
+| Ambulance 50 km/h, 6 m, standard siren, SNR 25 dB | 0.003 km/h | 0.003 km/h | 0.6 cm |
+| Ambulance 50 km/h, sirens very different per vehicle (±4%), SNR 15 dB | 0.003 km/h | 0.009 km/h | 0.2 cm |
+| Ambulance at 40 km/h slowing (−1.5 m/s²), with "woo" | 0.004 km/h | 0.008 km/h | 0.3 cm |
+| Ambulance 80 km/h, 12 m, ground reflection | 0.015 km/h | 0.008 km/h | 3.7 cm |
 
-These are ideal conditions. Real measurements add the error of the speed of sound (temperature), wind, room echoes and the source's own frequency wobble (see Cautions).
+These are ideal conditions. Real measurements add the error of the speed of sound (temperature), wind, room echoes and the source's own frequency wobble (see Cautions). For ambulances, a strong echo from a wall across the road gives about ±0.3–0.7 km/h, and a siren whose notes each differ in pitch by about 0.05% gives about ±0.3 km/h (checked in `test/siren.js`); the ± shown grows accordingly.
 
 ## How it works
 
@@ -61,6 +74,8 @@ These are ideal conditions. Real measurements add the error of the speed of soun
 - **A reference per harmonic**: the rate of phase at rest is measured for each harmonic, which also cancels tiny frequency differences between harmonics and the clock difference between two devices.
 - **Pass-by**: from the approaching and receding frequencies, v = c(f_a − f_r)/(f_a + f_r). In practice the whole frequency curve is fitted by least squares for the speed, the closest distance, the emitted frequency and the time of passing, with the smoothing of the speed window included in the model.
 
+- **Ambulance**: Japan's siren is "high tone roughly 960 Hz, low tone roughly 770 Hz, 0.65 s each" (Fire and Disaster Management Agency notice, 1970), and "roughly" means each vehicle differs. Notes whose pitch stays nearly constant for 0.2–1.6 s are cut out one by one (a sweeping "woo" is left out); each note is measured every 0.05 s from the complex-beat phase (a vibrato is fitted as a sine and so removed); and the notes are sorted into pee and poh by comparing neighbours. Pee and poh share one Doppler effect, so both curves are fitted at once with a common speed, closest distance, time of passing and (when needed) acceleration, plus that vehicle's own emitted pee and poh frequencies. Notes that do not fit are dropped and the fit repeated; scatter from note to note beyond the noise goes into the weights and the error bars.
+
 More in "How it works" on the page; the complex beat itself is explained in [Tuner-v2's explainer](https://benesuta.github.io/Tuner-v2/how.html#en).
 
 ## Cautions
@@ -69,6 +84,7 @@ More in "How it works" on the page; the complex beat itself is explained in [Tun
 - Only the component along the line between source and microphone (the line-of-sight speed) is measured.
 - Room echoes, wind and the source's own frequency wobble (engine sound follows the rpm) add error. Outdoors or a large space and a steady tone (electronic, tuning fork) work best.
 - The microphone needs the browser's permission. Echo cancellation, noise suppression and automatic gain are turned off.
+- Ambulance mode has been checked with synthesised sirens (pitch, length, gaps, vibrato and timbre varied per vehicle, plus "woo", echoes, noise and a car horn), not yet with recordings of real ambulances. A bending road, a lane change, or a siren whose own pitch slowly drifts all add error.
 
 ## Files
 
@@ -79,14 +95,16 @@ More in "How it works" on the page; the complex beat itself is explained in [Tun
   - `make_icons.py`, `icon.svg`: favicons
   - `bench.json`: precomputed accuracy table
 - `test/`
-  - `sim.js`, `pass.js`: accuracy tests in Node
-  - `browser.py`, `browser2.py`: checks in headless Chrome
+  - `sim.js`, `pass.js`, `known.js`, `siren.js`: accuracy tests in Node (`siren.js`: ambulance mode)
+  - `make_wavs.js`: recordings played in place of the microphone
+  - `browser.py` … `browser4.py`: checks in headless Chrome (`browser4.py`: ambulance mode)
 
 ```sh
 pip install latex2mathml   # converts the formulas to MathML
 python3 src/build.py       # generates index.html
 node test/sim.js           # approach / recede accuracy
 node test/pass.js          # pass-by accuracy
+node test/siren.js         # ambulance accuracy
 ```
 
 ## Origin

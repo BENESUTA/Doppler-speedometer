@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ドップラー速度計</title>
-<meta name="description" content="音の高さのわずかなずれ（ドップラー効果）から、音源やマイクが動く速さと距離を測るブラウザ用ツール。">
+<meta name="description" content="音の高さのわずかなずれ（ドップラー効果）から、音源やマイクが動く速さと距離を測るブラウザ用ツール。救急車のピーポー音から走行速度も測れます。">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFBklEQVR4AbRWb2hbVRT/vZd/TZo2aW3TZsvWQS12rGU4h06pY+C0a/2w4fygOOaY+GGgMCZ+EHRuRRQpCk7BfVA7REVxUvzS1iEozIGKlrpVLdOy9X/TpW3apEmaJu/unPuSJR0vybKtIffec37n3HPOO/fc856KrJ/Y5XaLNt9JGj+ItvV+0e4Td2WwrTYf2STb5CPLJW4EQE7bYHf+DQXHaTwBRfFkK94RzbYUkE2yTT6kr5RBGYDY422Fgh4a61L42i0K1pGfnnQQqnjSVQHF1LV2HnNa/kS0+ipVaM7nKSJvTrUiBG8Ph/Dob9fwTyheeBdnQhUH+Qh2FNYurBFJaDg1EsZ/kSQODQYRJr7wLuxQ6elvO4CpWBK7fg/glaEF2EwKXtxQKn2OxjS8/G9Q0nknhQOAUpdXKY+wLxDD0FICX05F8SoFcby+DM1Os9zRG4jjHMklk3NS6tScslsQPON1oLHUJDW/mo7h04klfLjZJXmeOq+Eeck7igpgNp6URfbW/yFoQsBOaf+8uQIu/aHRQbiDsP2eEun0UjhRMAtFBfCtPyqL7KOxJRwenEeSgthoN+OdBv2pNSqoUyNLeK3eCTOEDOJrOh5J5JiKCmC/xw6vTd/SR2d8ZjwizT5Va8f9ZRZJf0dBVltMaKmwSv78/LLMlmQMJt2agYCh4IqG/oU4eGW+2mbCmSY3LIr+dJ1Xw+Drx7JnvXraoxpwIRjHw6kAQkng4uIKqxgOwwD4Dh/4aw6Nv8ygvV9fmWd8a7kVb9aXS2PBhED3TEzSrffoATAzsBjHZoeeEeYvRxK8GA7DAD4ei+DHufiqDcwzzuDjVTZe5Lgwr+vVlJhQZVEkNrGswWPNmE5nUApvmjJaWYLBsG40C5JkGq+jwks789PNkEKaKiy6ubFYAjV0XATJ/zxlShIGk77DQFAIoqOWKkLoT81MuvsmNAV0G5H+ZTTSSGY1DKDJqVdwRk2n0vhINIG5Fb0Qa2wZ89OpbDAWSNG8szrrOJjPHoYBHNngwO7K1UEwzzhv/nMhU9XbqSgZG46sgG8A0x6rCddSATJfdABOs4ovtlZiqMWDnm36yjzj/AJ690qI7cpms9ejV/9Ps5m62V5uwaVQJsgmZ+ZGyI1Zk2EG0nI3FdU2lxW8MhZYTmJv/yxG6G3H/NFNZaiiYuO23DWhNyUb9YjH6Jb0BZZZBbXUuDY5Ur1aIqsndTWbnzs7E8UoXTHW2lNlxdE6/fX7DbXb4Sh1HBIcXF+KUaL/SDWf3ZU2QnP/iwrgaWrFDQ4TXqL3/mdNFTCrCjlL4MTwovTgIGsc1Af0YSIBmtIdkkjDP20xxA1BTvf5h6rx+r1lUBUFsaTAgYvzWEg1us77XERr6Pbr3bHFbcEDrruYgZujOjsdwWX6BGP8iM+BfTUlODZE2aDgGDtGNcJrvkEZEP58CvlkO+l8G0vNeM5rxxuUlRP0PfBr6oruq7bhkdQLKbcN4VchlIHcCvkl/C3w84NVeK/RhQgdR9f4ktywkSr/fcIkk28i35QB7bYDyLbNPeIFXyn4C62r2Q2HmUxnKxjS2gBlQDtNslv4hCWtAv+TDeUY3lmLLWWru2iObUEI7bSq9E1fhZY8nENpDWHtEPuWeVL6proh0E5jcg096qYFJslPu9Iz+T0DMgAmlN7xXkTDW0jYQeMchJhh/E6H3M+2BMgmOtiH9CUFwHUAAAD//xAEnb8AAAAGSURBVAMAXsvhsmJAelMAAAAASUVORK5CYII=">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="14" fill="%23ff4a1c"/%3E%3Ccircle cx="17" cy="32" r="6.5" fill="%23170904"/%3E%3Cpath d="M25.62 20.97A14 14 0 0 1 25.62 43.03 M33.67 14.74A24 24 0 0 1 33.67 49.26 M40.41 10.92A31.5 31.5 0 0 1 40.41 53.08" fill="none" stroke="%23170904" stroke-width="5.2" stroke-linecap="round"/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
@@ -48,7 +48,13 @@ a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
 .seg label+input+label,.seg input+label~label{border-left:1px solid var(--ink)}
 .seg input:checked+label{background:var(--ink);color:var(--bg)}
 .seg input:focus-visible+label{outline:3px solid var(--acc);outline-offset:-3px}
-.seg.modes{max-width:720px}
+.seg.modes{max-width:980px}
+.modehint{display:none;margin:6px 0 0;color:var(--mut);font-size:14px;line-height:22px;height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amb-only{display:none}body.amb .amb-only{display:block}body.amb .no-amb{display:none}
+.amb-how{margin-top:10px;max-width:none}
+.amb-how p{font-size:16px}
+.amb-how ol{margin:0 0 10px;padding-left:1.5em;max-width:68ch}
+.amb-how li{margin:0 0 6px}
 .seg.modes label{flex:1 1 0;flex-direction:column;align-items:flex-start;padding:9px 16px;min-height:60px;white-space:normal;line-height:1.25;font-size:17px}
 .seg.modes label small{font-weight:400;font-size:13px;color:inherit;opacity:.78;margin-top:3px}
 .modebar{padding-top:18px;padding-bottom:2px}
@@ -150,7 +156,7 @@ math{font-size:1.06em}
 footer{padding-top:22px;padding-bottom:40px;color:var(--mut);font-size:14px;border-top:1px solid var(--ln)}
 .hide{display:none!important}
 @media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.cols>details+details{border-top:1px solid var(--ln);padding-top:6px}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{flex-direction:column-reverse;gap:0}.hlinks{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.bar .seg label{padding:0 10px;font-size:14px}.seg.modes label{padding:8px 12px;font-size:16px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}.eq{font-size:17px}}
+@media(max-width:600px){.seg.modes label small{display:none}.seg.modes label{flex:1 1 auto;min-height:48px;justify-content:center;align-items:center;text-align:center;padding:6px 8px;font-size:15px}.modehint{display:block}.top{flex-direction:column-reverse;gap:0}.hlinks{align-self:flex-end;margin-top:14px;margin-bottom:-14px}.opt{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ctl" "help"}.bar .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"seg go" "info info";gap:8px 10px;padding-top:8px;padding-bottom:8px}.bar .seg label{padding:0 10px;font-size:14px}.read{padding:16px}.kv{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:240px}.eq{font-size:17px}}
 @media(prefers-reduced-motion:reduce){details.sec>summary::after{transition:none}}
 
 html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
@@ -159,8 +165,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
 <body>
 <header class="wrap top">
 <div><h1>ドップラー速度計</h1>
-<p class="lead" data-l="ja">近づく音は高く、遠ざかる音は低く聞こえます（ドップラー効果）。そのわずかな高さのずれを、倍音うなり周波数計（Tuner-v2）と同じ「複素うなり」の方法で 1000 分の 1 Hz 以下まで読み取り、音源やマイクが動く速さを測ります。歩く速さはもちろん、手でゆっくり動かす程度の速さや、数 mm の移動まで分かります。</p>
-<p class="lead" data-l="en">An approaching sound is heard higher and a receding one lower (the Doppler effect). This page reads that tiny pitch shift to better than a thousandth of a hertz, with the same "complex beat" method as the Harmonic Beat Frequency Meter (Tuner-v2), and turns it into the speed of the sound source or of the microphone. Walking speed is easy; even a hand moving slowly, or a movement of a few millimetres, shows up.</p></div>
+<p class="lead" data-l="ja">近づく音は高く、遠ざかる音は低く聞こえます（ドップラー効果）。そのわずかな高さのずれを、倍音うなり周波数計（Tuner-v2）と同じ「複素うなり」の方法で 1000 分の 1 Hz 以下まで読み取り、音源やマイクが動く速さを測ります。歩く速さはもちろん、手でゆっくり動かす程度の速さや、数 mm の移動まで分かります。通り過ぎる救急車の走行速度も、ピーポー音から測れます。</p>
+<p class="lead" data-l="en">An approaching sound is heard higher and a receding one lower (the Doppler effect). This page reads that tiny pitch shift to better than a thousandth of a hertz, with the same "complex beat" method as the Harmonic Beat Frequency Meter (Tuner-v2), and turns it into the speed of the sound source or of the microphone. Walking speed is easy; even a hand moving slowly, or a movement of a few millimetres, shows up. It can also tell how fast a passing ambulance was going, from its siren.</p></div>
 <div class="hlinks"><a class="hlink" href="#how">仕組み</a><button type="button" id="lang" class="lang" data-dyn>English</button></div>
 </header>
 
@@ -179,7 +185,9 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
   <div class="seg modes" role="radiogroup" aria-label="測り方">
     <input type="radio" name="mode" id="mode-ref" value="ref" checked><label for="mode-ref">近づく・遠ざかる<small>止まった状態で基準を測ってから動かす</small></label>
     <input type="radio" name="mode" id="mode-pass" value="pass"><label for="mode-pass">すれ違い<small>通り過ぎる音のカーブから速さを出す</small></label>
+    <input type="radio" name="mode" id="mode-amb" value="amb"><label for="mode-amb">救急車<small>ピーポー音から走行速度を出す</small></label>
   </div>
+  <p class="modehint" id="mode-hint" data-dyn></p>
 </section>
 
 <section class="wrap first">
@@ -215,6 +223,21 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
       </dl>
       <div class="calrow"><button type="button" id="p-now" data-dyn>いまの記録で解析</button><button type="button" id="p-clr" class="sec2" data-dyn>記録を消す</button></div>
       <p class="calmsg" id="pmsg" data-dyn></p>
+    </div>
+    <div class="read hide" id="read-amb">
+      <div class="lab">救急車の速さ<span id="a-when" data-dyn></span></div>
+      <div class="big"><span id="av" data-dyn>--</span><small data-dyn>km/h</small></div>
+      <div class="pm" id="as" data-dyn>サイレンを待っています</div>
+      <dl class="kv">
+        <div><dt>最接近距離</dt><dd id="a-d" data-dyn>-</dd></div>
+        <div><dt>加速度</dt><dd id="a-a" data-dyn>-</dd></div>
+        <div><dt>ピー（元の音）</dt><dd id="a-fh" data-dyn>-</dd></div>
+        <div><dt>ポー（元の音）</dt><dd id="a-fl" data-dyn>-</dd></div>
+        <div><dt>いまの音</dt><dd id="a-now" data-dyn>-</dd></div>
+        <div><dt>音速 c</dt><dd id="a-c" data-dyn>-</dd></div>
+      </dl>
+      <div class="calrow"><button type="button" id="a-go" data-dyn>いまの記録で解析</button><button type="button" id="a-clr" class="sec2" data-dyn>記録を消す</button></div>
+      <p class="calmsg" id="amsg" data-dyn></p>
     </div>
     <div class="cmp" id="truth">
       <div><span id="tv-l" data-dyn>テスト信号の真の値</span><b id="tv" data-dyn>--</b><i id="te" data-dyn></i></div>
@@ -261,6 +284,24 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         </div>
         <p class="msg">音を出しながら直線上を一定の速さで通り過ぎる音源を、遅れ時間まで含めて正確に合成します（距離による音の減衰も入っています）。</p>
       </div>
+      <div id="g-amb" class="hide">
+        <div class="fields">
+          <label>速さ (km/h)<input id="y-v" type="number" step="1" min="5" max="150" value="50"></label>
+          <label>最接近距離 (m)<input id="y-d" type="number" step="0.5" min="1" max="60" value="6"></label>
+          <label>速さの変化<select id="y-a"><option value="0" selected>一定</option><option value="-1.5">減速（−1.5 m/s²）</option><option value="1">加速（+1.0 m/s²）</option></select></label>
+          <label class="wide">サイレンの個体差<select id="y-vary">
+            <option value="0">標準どおり（960 / 770 Hz・0.65 秒ずつ）</option>
+            <option value="1" selected>少し違う（高さ ±1%・長さ ±5%・すき間やビブラートも車ごと）</option>
+            <option value="2">大きく違う（高さ ±4%・長さ ±15%）</option>
+          </select></label>
+          <label>雑音 SNR <span class="val" id="y-snr-v" data-dyn>25 dB</span><input id="y-snr" type="range" min="-10" max="41" step="1" value="25" aria-describedby="y-snr-v"></label>
+          <label>通過の間隔<select id="y-per"><option value="14">14 秒</option><option value="18" selected>18 秒</option><option value="24">24 秒</option></select></label>
+          <label class="chk"><input id="y-wail" type="checkbox">交差点のウー音を入れる</label>
+          <label class="chk"><input id="y-gr" type="checkbox">地面の反射あり</label>
+        </div>
+        <p class="msg" data-l="ja">通過のたびに別の救急車になります。「標準どおり」以外では、ピーとポーの高さ・長さ・音のすき間・ビブラート（高さの揺れか音量の揺れか、その深さ）・音色が車ごとにランダムに変わります。速さは最接近の瞬間の値です。</p>
+        <p class="msg" data-l="en">Every pass is a different ambulance. Except for "Standard", the pitch and length of pee and poh, the gap between them, the vibrato (of pitch or of loudness, and how deep) and the timbre change randomly from vehicle to vehicle. The speed is the one at the moment of closest approach.</p>
+      </div>
       <div class="fields" style="margin-top:12px"><label class="chk"><input id="g-mon" type="checkbox">スピーカーで鳴らす</label></div>
     </div>
     <div id="p-mic" class="hide">
@@ -281,6 +322,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
   </details>
   <details class="sec panel" id="d-set">
     <summary><h2>測定の設定</h2><span class="sub">気温・動いているもの・窓・倍音・帯域</span></summary>
+    <p class="msg amb-only" data-l="ja">救急車モードで使う設定は気温だけです（動いているのは救急車、窓や倍音は自動で決めます）。</p>
+    <p class="msg amb-only" data-l="en">In ambulance mode only the temperature is used (the ambulance is what moves; window and harmonics are chosen automatically).</p>
     <div class="opts">
       <div class="opt">
         <label for="s-temp">気温 (°C)</label>
@@ -288,37 +331,37 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <p class="help" data-l="ja">音速は気温で変わり、1 °C で約 0.18% 変わります。測った速さもちょうどその割合でずれるので、できるだけ実際の気温を入れてください。湿度の影響は 0.1〜0.3% 程度で、ここでは乾いた空気として計算します。</p>
         <p class="help" data-l="en">The speed of sound changes with temperature, by about 0.18% per °C, and every measured speed scales with it. Enter the real air temperature if you can. Humidity adds only 0.1–0.3%; dry air is assumed here.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-mv">動いているもの</label>
         <div class="ctl"><select id="s-mv"><option value="src" selected>音源</option><option value="obs">この端末（マイク）</option></select></div>
         <p class="help" data-l="ja">ドップラー効果の式は、どちらが空気に対して動くかで少し違います。<b>音源</b>：近づく車、振った音叉、もう1台のスマホを持って歩く人など。<b>この端末</b>：止まったスピーカーに向かってこの端末を持って歩くとき。人が歩く程度の速さでは差は 0.5% 以下ですが、時速 100 km では約 8% 違います。</p>
         <p class="help" data-l="en">The Doppler formula differs slightly depending on which one moves through the air. <b>Sound source</b>: a passing car, a swung tuning fork, someone walking with a second phone. <b>This device</b>: you walk with this device toward a fixed loudspeaker. At walking speed the difference is below 0.5%; at 100 km/h it is about 8%.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-W">速さを出す窓</label>
         <div class="ctl"><select id="s-W"><option value="0.1">0.1 秒</option><option value="0.2" selected>0.2 秒</option><option value="0.5">0.5 秒</option><option value="1">1 秒</option></select></div>
         <p class="help" data-l="ja">何秒ぶんの位相の動きから1つの速さを出すか。<b>長くする</b>：ゆっくりした動きを細かく見たいとき、雑音が多いとき。誤差は窓の長さの約1.5乗に反比例して小さくなります。<b>短くする</b>：速さがすばやく変わる動き（振る、跳ねる）を追いたいとき。</p>
         <p class="help" data-l="en">How many seconds of phase go into one speed value. <b>Longer</b>: slow movements in fine detail, or a noisy place; the error falls roughly with the window length to the power 1.5. <b>Shorter</b>: movements whose speed changes quickly (swinging, bouncing).</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-calT">基準を測る時間</label>
         <div class="ctl"><select id="s-calT"><option value="1">1 秒</option><option value="2" selected>2 秒</option><option value="4">4 秒</option></select></div>
         <p class="help" data-l="ja">「静止して基準を測る」で、止まったまま測る時間。長いほど基準が正確になり、動いた距離が時間とともにずれにくくなります。そのあいだは音源もこの端末も動かさないでください。</p>
         <p class="help" data-l="en">How long "Measure the reference at rest" listens. A longer time gives a more exact reference, so the distance drifts less over time. Keep both the source and this device still meanwhile.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-f0">基準の周波数を数値で</label>
         <div class="ctl"><input id="s-f0" type="number" step="0.001" min="20" max="16000" placeholder="空欄：止まって測る"></div>
         <p class="help" data-l="ja">音源の周波数（基本の高さ）が正確に分かっているときに入力します。止まった状態で基準を測らなくても、音を捉えるとすぐに速さと動いた距離が出ます（走ってくる音源など）。ただし、この端末と音源の時計のずれ（ふつう ±20 ppm 程度）がそのまま誤差になり、速さで ±7 mm/s ほど、距離では 1 秒あたり 7 mm ほどずつずれていきます。入力している間は「静止して基準を測る」は使えません。空欄にすると、止まって測る方法に戻ります。</p>
         <p class="help" data-l="en">Enter the source frequency (its fundamental) if you know it exactly. Speed and distance then appear as soon as the sound is caught, without a still period (for something already moving toward you, say). The clock difference between this device and the source (typically ±20 ppm) becomes error, though: about ±7 mm/s in speed, and a distance that drifts by about 7 mm per second. While a value is entered, "Measure the reference at rest" is off; empty the field to go back to measuring at rest.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-K">使う倍音の上限</label>
         <div class="ctl"><select id="s-K"><option value="1">1（基本波のみ）</option><option value="4">4</option><option value="8">8</option><option value="12" selected>12</option><option value="16">16</option></select></div>
         <p class="help" data-l="ja">何番目の倍音まで使うか。ドップラー効果ではすべての倍音が同じ割合でずれるので、倍音が多いほど精度が上がり、反射で一部の倍音が弱まっても途切れにくくなります。高い倍音が雑音に埋もれるときは減らします。</p>
         <p class="help" data-l="en">How many harmonics to use. The Doppler effect shifts every harmonic by the same ratio, so more harmonics mean better precision and fewer dropouts when echoes weaken some of them. Reduce it when the high harmonics drown in noise.</p>
       </div>
-      <div class="opt">
+      <div class="opt no-amb">
         <label for="s-fc">うなりの帯域</label>
         <div class="ctl"><select id="s-fc"><option value="10">±10 Hz</option><option value="20" selected>±20 Hz</option><option value="40">±40 Hz</option></select></div>
         <p class="help" data-l="ja">倍音ごとのうなりを通す幅。<b>広くする</b>：急に速さが変わる動きや、高い倍音を追いかけたいとき。<b>狭くする</b>：雑音が多いとき、近くで別の音が鳴っているとき。低い音では自動的に基本波の 1/6 以下に狭めます。</p>
@@ -339,6 +382,10 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
     <div id="sub-pass" class="hide">
       <div class="scroll"><table id="pt"><thead><tr><th>#</th><th>時刻</th><th>速さ (km/h)</th><th>±1σ</th><th>最接近距離 (m)</th><th>元の周波数 (Hz)</th></tr></thead><tbody data-dyn></tbody></table></div>
       <p class="cap" id="pt-cap" data-dyn></p>
+    </div>
+    <div id="sub-amb" class="hide">
+      <div class="scroll"><table id="at"><thead><tr><th>#</th><th>時刻</th><th>速さ (km/h)</th><th>±1σ</th><th>最接近距離 (m)</th><th>加速度 (m/s²)</th><th>ピー (Hz)</th><th>ポー (Hz)</th></tr></thead><tbody data-dyn></tbody></table></div>
+      <p class="cap" id="at-cap" data-dyn></p>
     </div>
   </details>
 </section>
@@ -392,6 +439,28 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <p data-l="en">(the same whichever one moves). Since the sound is rarely heard from far enough away, the whole frequency curve is fitted by least squares instead, for the speed v, the closest distance d, the emitted frequency f₀ and the time of passing.</p>
       </div>
     </div>
+    <div class="amb-how">
+      <h3 data-l="ja">救急車のサイレン（ピーポー音）</h3><h3 data-l="en">The ambulance siren ("pee-poh")</h3>
+      <p data-l="ja">日本の救急車のサイレンは、消防庁の通知（1970 年）で「高低 2 音の繰り返し、高音はおおむね 960 Hz、低音はおおむね 770 Hz、それぞれ 0.65 秒、1 周期 1.3 秒」と決められています。ただし「おおむね」なので、実際の音は車ごと（サイレンアンプの機種や年式）に違います。高さが数 Hz〜数十 Hz ずれている、2 音の長さやあいだのすき間が違う、10 Hz ほどのビブラートが高さの揺れか音量の揺れか、その深さも違う、倍音の多い硬い音から正弦波に近い柔らかい音まである、といった具合です。交差点では、高さが連続して上下する「ウー」音も使われます。</p>
+      <p data-l="en">Japan's ambulance siren is set by a 1970 notice of the Fire and Disaster Management Agency: two alternating tones, the high one "roughly 960 Hz" and the low one "roughly 770 Hz", 0.65 s each, 1.3 s per cycle. "Roughly" matters: real sirens differ from vehicle to vehicle (amplifier model and year). The pitch can be off by a few to a few tens of hertz, the lengths of the two tones and the gap between them vary, the 10 Hz vibrato may wobble the pitch or the loudness and by different amounts, and the timbre ranges from hard and rich in harmonics to almost a pure sine. At crossings a "woo" that sweeps up and down is also used.</p>
+      <p data-l="ja">そこで、960 Hz・770 Hz という値は使わず、次の順に測ります。</p>
+      <p data-l="en">So the values 960 Hz and 770 Hz are never used. Instead:</p>
+      <ol data-l="ja">
+        <li>高さがほぼ一定のまま 0.2〜1.6 秒続く音を探し、ピーやポーの 1 音として切り出します。高さが上下し続けるウー音や、短すぎる音は使いません。</li>
+        <li>1 音ごとに、倍音ごとの複素うなりの位相から 0.05 秒おきの周波数を精密に求めます。ビブラートがあれば、その揺れも正弦波として一緒に当てはめて取り除きます。</li>
+        <li>前後の音より高いものをピー、低いものをポーとします。</li>
+        <li>ピーとポーは同じ車から同じドップラー効果を受けます。そこで 2 本のカーブに、共通の速さ v・最接近距離 d・通過時刻と、その車のピーとポーの元の周波数 F を同時に当てはめます。合わない音（別の音が混ざったものなど）は外して当てはめ直します。速さが変わっていればその加速度も当てはめ（はっきり良くなるときだけ）、最接近の瞬間の速さを表示します。</li>
+      </ol>
+      <ol data-l="en">
+        <li>Sounds whose pitch stays nearly constant for 0.2–1.6 s are cut out as single pee or poh notes. A "woo" that keeps sweeping, or anything too short, is left out.</li>
+        <li>Each note is measured every 0.05 s from the phase of every harmonic's complex beat. A vibrato, if present, is fitted as a sine along with it and so removed.</li>
+        <li>A note higher than its neighbours is a pee, a lower one a poh.</li>
+        <li>Pee and poh come from the same vehicle and share its Doppler effect. Both curves are fitted at once with one speed v, closest distance d and time of passing, plus this vehicle's own emitted pee and poh frequencies F. Notes that do not fit (another sound mixed in, say) are dropped and the fit repeated. If the speed was changing, its acceleration is fitted too (only when that fits clearly better), and the speed shown is the one at the moment of closest approach.</li>
+      </ol>
+      <span class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo>&#x0002F;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mi>cos</mi><mi>&#x003B8;</mi></mrow></mfrac></mrow></math></span>
+      <p data-l="ja">θ は、音がサイレンを出た瞬間の、救急車の進む向きと聞く人の方向とのなす角です（近づくとき cos θ > 0）。F はピーかポーの元の周波数です。通過の表には、車ごとに求めたピーとポーの元の周波数も出すので、サイレンの個体差そのものも見えます。</p>
+      <p data-l="en">θ is the angle between the ambulance's heading and the direction to the listener at the moment the sound left the siren (cos θ > 0 while approaching); F is the emitted frequency of pee or poh. The pass table also lists the pee and poh frequencies found for each vehicle, so the differences between sirens become visible too.</p>
+    </div>
     <div class="scroll" style="margin-top:12px"><table class="vs">
       <thead><tr><th></th><th>誤差の原因</th><th>目安と対策</th></tr></thead>
       <tbody>
@@ -401,6 +470,9 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <tr><td>音源</td><td>音源自身の周波数のゆらぎも速さに見える</td><td>電子音や音叉など安定した音で。エンジン音は回転数で変わる</td></tr>
         <tr><td>向き</td><td>視線方向の成分だけが測れる</td><td>まっすぐ近づける・遠ざける</td></tr>
         <tr><td>時計</td><td>端末どうしの時計のずれ（±20 ppm 程度）</td><td>止まった状態で基準を測ると消える</td></tr>
+        <tr><td>救急車</td><td>サイレンの高さ・長さ・音色が車ごとに違う</td><td>決まった値は使わず、車ごとのピー・ポーの高さも当てはめで求める</td></tr>
+        <tr><td>加減速</td><td>交差点の前後では速さが変わる</td><td>加速度も当てはめ、最接近の瞬間の速さを出す</td></tr>
+        <tr><td>道の形</td><td>曲がった道や車線変更は、直線を通るモデルから外れる</td><td>まっすぐな道の、見通しのよい場所で</td></tr>
       </tbody></table></div>
     <p style="margin-top:12px" data-l="ja">複素うなりそのものの説明は <a href="https://benesuta.github.io/Tuner-v2/how.html">Tuner-v2 の「仕組みと計算方法」</a>にあります。</p>
     <p style="margin-top:12px" data-l="en">The complex beat itself is explained in <a href="https://benesuta.github.io/Tuner-v2/how.html#en">Tuner-v2's "How it works"</a>.</p>
@@ -410,8 +482,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
 <section class="wrap band fold" id="bench">
   <details class="sec" id="d-bench">
     <summary><h2>精度テスト</h2><span class="sub">真の値が分かっている合成信号で確かめる</span></summary>
-    <p data-l="ja">遅れ時間まで含めて正確に合成した信号で、真の速さ・距離と比べます。「近づく・遠ざかる」は 15 秒（最初の 3 秒で基準を測る）、窓 0.2 秒の速さの RMS 誤差と、最後の時点での距離の誤差です。「すれ違い」は 3 回の通過の平均誤差です。</p>
-    <p data-l="en">Signals are synthesised exactly, travel time included, and compared with the true speed and distance. "Approach / recede": 15 s (reference from the first 3 s); RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes.</p>
+    <p data-l="ja">遅れ時間まで含めて正確に合成した信号で、真の速さ・距離と比べます。「近づく・遠ざかる」は 15 秒（最初の 3 秒で基準を測る）、窓 0.2 秒の速さの RMS 誤差と、最後の時点での距離の誤差です。「すれ違い」は 3 回の通過の平均誤差です。「救急車」は 3 台（それぞれ別のサイレン）の平均誤差で、速さは最接近の瞬間の値と比べます。</p>
+    <p data-l="en">Signals are synthesised exactly, travel time included, and compared with the true speed and distance. "Approach / recede": 15 s (reference from the first 3 s); RMS error of the speed with a 0.2 s window and the distance error at the end. "Pass-by": mean error over three passes. "Ambulance": mean error over three vehicles, each with its own siren; the speed is compared at the moment of closest approach.</p>
     <div class="scroll"><table id="bt"><thead><tr><th>条件</th><th>速さの誤差</th><th>表示した ±1σ</th><th>距離の誤差</th></tr></thead><tbody data-dyn></tbody></table></div>
     <p class="msg" id="bt-msg" data-dyn></p>
     <button id="bt-go" type="button" data-dyn>このブラウザで再計算</button>
@@ -1112,6 +1184,349 @@ class PassWatch {
   clear() { this.found = []; }
 }
 
+// ---------------- ambulance siren: two alternating tones ("pee-poh") ----------------
+// Japan's standard (Fire and Disaster Management Agency notice, 1970): high 960 Hz and low 770 Hz, "roughly", 0.65 s
+// each, 1.3 s per cycle, with a 10 Hz vibrato. Vehicles differ (pitch by a few hertz or more, timing and gaps, timbre,
+// pitch or loudness vibrato), so nothing below relies on those numbers: steady bursts are found in the sound, each
+// one is measured on its own (its vibrato, if any, fitted away), the bursts are sorted into the high and the low tone
+// by comparing neighbours, and the pass fit learns this vehicle's own two tones together with speed and distance.
+// Sweeping sounds (the "woo" used at crossings) never form a steady burst and are left out.
+const median = a => { const b = Array.from(a).sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2) : NaN; };
+function firLP(fc, fs, n) { // windowed-sinc low-pass (Blackman), odd length, unit DC gain
+  const h = new Float64Array(n), m = (n - 1) / 2; let s = 0;
+  for (let i = 0; i < n; i++) { const x = i - m, w = 0.42 - 0.5 * Math.cos(TAU * i / (n - 1)) + 0.08 * Math.cos(2 * TAU * i / (n - 1));
+    h[i] = (x === 0 ? 2 * fc / fs : Math.sin(TAU * fc / fs * x) / (Math.PI * x)) * w; s += h[i]; }
+  for (let i = 0; i < n; i++) h[i] /= s; return h;
+}
+function solveN(A, b) { // Gaussian elimination with partial pivoting (small dense systems)
+  const n = b.length, M = A.map((r, i) => r.concat([b[i]]));
+  for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[p][i])) p = k;
+    if (!(Math.abs(M[p][i]) > 1e-300)) return null; [M[i], M[p]] = [M[p], M[i]];
+    for (let k = i + 1; k < n; k++) { const f = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; } }
+  const x = new Array(n); for (let i = n - 1; i >= 0; i--) { let s = M[i][n]; for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
+  return x;
+}
+function invN(A) { const n = A.length, I = []; for (let k = 0; k < n; k++) { const e = new Array(n).fill(0); e[k] = 1; const x = solveN(A, e); if (!x) return null; I.push(x); } return I.map((_, i) => I.map(col => col[i])); }
+// linear least squares with a design given by rows; returns coefficients, their covariance and the residual sum
+function lsq(rows, y) {
+  const p = rows[0].length, n = y.length, A = Array.from({ length: p }, () => new Array(p).fill(0)), b = new Array(p).fill(0);
+  for (let i = 0; i < n; i++) { const r = rows[i]; for (let a = 0; a < p; a++) { b[a] += r[a] * y[i]; for (let c = a; c < p; c++) A[a][c] += r[a] * r[c]; } }
+  for (let a = 0; a < p; a++) for (let c = 0; c < a; c++) A[a][c] = A[c][a];
+  const beta = solveN(A, b); if (!beta) return null;
+  let rss = 0; for (let i = 0; i < n; i++) { let f = 0; for (let a = 0; a < p; a++) f += rows[i][a] * beta[a]; rss += (y[i] - f) ** 2; }
+  const Ai = invN(A); return Ai ? { beta, Ai, rss, n, p } : null;
+}
+// generic Levenberg-Marquardt with a numeric Jacobian; res(P) returns weighted residuals
+function lmFit(res, P0, fix, steps) {
+  const np = P0.length; let P = P0.slice(), r = res(P), C = r.reduce((s, x) => s + x * x, 0), lam = 1e-3;
+  const jac = (P, r) => { const J = []; for (let k = 0; k < np; k++) { const Q = P.slice(); Q[k] += steps[k](P); const rq = res(Q), col = new Float64Array(r.length); for (let i = 0; i < r.length; i++) col[i] = (rq[i] - r[i]) / (Q[k] - P[k]); J.push(col); } return J; };
+  for (let it = 0; it < 60; it++) {
+    const J = jac(P, r), A = Array.from({ length: np }, () => new Array(np).fill(0)), g = new Array(np).fill(0);
+    for (let a = 0; a < np; a++) { for (let b = a; b < np; b++) { let s = 0; for (let i = 0; i < r.length; i++) s += J[a][i] * J[b][i]; A[a][b] = A[b][a] = s; } let s = 0; for (let i = 0; i < r.length; i++) s += J[a][i] * r[i]; g[a] = -s; }
+    let ok = false;
+    for (let tries = 0; tries < 12; tries++) {
+      const M = A.map((row, i) => row.map((v, j) => i === j ? v * (1 + lam) + 1e-30 : v)), dP = solveN(M, g); if (!dP) { lam *= 10; continue; }
+      const Q = fix(P.map((v, k) => v + dP[k])), rq = res(Q), Cq = rq.reduce((s, x) => s + x * x, 0);
+      if (Cq < C) { const rel = (C - Cq) / C; P = Q; r = rq; C = Cq; lam = Math.max(1e-9, lam / 4); ok = true; if (rel < 1e-9) it = 999; break; }
+      lam *= 6;
+    }
+    if (!ok) break;
+  }
+  const J = jac(P, r), A = Array.from({ length: np }, () => new Array(np).fill(0));
+  for (let a = 0; a < np; a++) for (let b = a; b < np; b++) { let s = 0; for (let i = 0; i < r.length; i++) s += J[a][i] * J[b][i]; A[a][b] = A[b][a] = s; }
+  return { P, C, cov: invN(A), n: r.length };
+}
+
+class Siren {
+  constructor(fs, opt) {
+    this.fs = fs; this.o = Object.assign({ fmin: 300, fmax: 2500, K: 8 }, opt || {});
+    this.raw = new Ring(Math.ceil(fs * 30));
+    const N = this.N = np2(Math.round(0.085 * fs)); this.hop = Math.max(1, Math.round(0.02 * fs));
+    const w = this.win = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const x = TAU * i / N; w[i] = 0.35875 - 0.48829 * Math.cos(x) + 0.14128 * Math.cos(2 * x) - 0.01168 * Math.cos(3 * x); }
+    this.re = new Float64Array(N); this.im = new Float64Array(N); this.fAna = Math.min(0.45 * fs, 10000);
+    this.B4 = Math.max(1, Math.round(fs / 4000)); this.Fd4 = fs / this.B4;   // ~4 kHz block sums
+    this.h = firLP(300, this.Fd4, 41);   // keeps +-200 Hz of vibrato and Doppler swing, removes the next harmonic (>= ~600 Hz away)
+    this.thr = 10; this.sc0 = 9;   // peak height over the noise floor (dB) and harmonic score needed for a pitch
+    this.acc = 0; this.cur = null; this.nB = 0; this.bursts = []; this.now = null; this.ver = 0; this.sweep = 0;
+    const pc = this.pcap = 2048; this.pT = new Float64Array(pc); this.pF = new Float32Array(pc); this.nf = 0;   // frame pitches, ~40 s
+    const mc = this.mcap = 8192; this.mT = new Float64Array(mc); this.mF = new Float64Array(mc); this.mS = new Float64Array(mc); this.mB = new Int32Array(mc); this.mW = new Float64Array(mc); this.mn = 0;
+  }
+  get t() { return this.raw.n / this.fs; }
+  push(x) { this.raw.push(x); this.acc += x.length; while (this.acc >= this.hop) { this.acc -= this.hop; this.frame(); } }
+  // pitch of the newest ~85 ms (harmonic sieve over a whitened spectrum), then burst bookkeeping
+  frame() {
+    const N = this.N, fs = this.fs, o = this.o; if (this.raw.n < N) return;
+    const re = this.re, im = this.im; this.raw.get(this.raw.n - N, N, re); im.fill(0);
+    let ms = 0; for (let i = 0; i < N; i++) { ms += re[i] * re[i]; re[i] *= this.win[i]; }
+    fft(re, im);
+    const df = fs / N, n = Math.min((N >> 1) - 1, Math.floor(this.fAna / df));
+    const L = new Float64Array(n), F = new Float64Array(n), T1 = new Float64Array(n);
+    for (let i = 0; i < n; i++) L[i] = 10 * Math.log10(re[i] * re[i] + im[i] * im[i] + 1e-30);
+    const W = Math.max(8, Math.round(150 / df)); movavg(L, n, W, F);
+    for (let pass = 0; pass < 2; pass++) { for (let i = 0; i < n; i++) T1[i] = Math.min(L[i], F[i] + 3); movavg(T1, n, W, F); }
+    const tc = (this.raw.n - N / 2) / fs;
+    let f = 0;
+    if (Math.sqrt(ms / N) > 2e-5) {
+      const P = [];
+      for (let i = 2; i < n - 1; i++) { const s = L[i] - F[i]; if (s < this.thr || L[i] <= L[i - 1] || L[i] < L[i + 1]) continue;
+        const a = L[i - 1], b = L[i], c = L[i + 1], dn = a - 2 * b + c, d = dn < 0 ? 0.5 * (a - c) / dn : 0; P.push({ f: (i + d) * df, s: Math.min(s, 45) }); }
+      if (P.length) {
+        const tol = x => Math.max(2.5 * df, 0.015 * x);
+        const near = x => { let m = 0; const t = tol(x); for (const q of P) { const u = (q.f - x) / t; if (u > -1 && u < 1) { const v = (q.s - this.thr + 3) * (1 - u * u); if (v > m) m = v; } } return m; };
+        const score = x => { const K = Math.min(12, Math.floor(this.fAna / x)); let s = 0; for (let k = 1; k <= K; k++) s += near(k * x) / Math.sqrt(k); return s; };
+        const strong = P.slice().sort((a, b) => b.s - a.s).slice(0, 8), cands = [];
+        for (const q of strong) for (let h = 1; h <= 6; h++) { const x = q.f / h; if (x >= o.fmin && x <= o.fmax && !cands.some(c => Math.abs(c / x - 1) < 0.004)) cands.push(x); }
+        let best = 0, bs = 0; for (const x of cands) { const s = score(x); if (s > bs) { bs = s; best = x; } }
+        if (bs >= this.sc0) { // refine with the matched harmonics
+          let A = 0, B = 0; for (let k = 1; k <= Math.min(8, Math.floor(this.fAna / best)); k++) { let q = null; for (const p of P) if (Math.abs(p.f - k * best) < tol(k * best) && (!q || p.s > q.s)) q = p; if (q) { const w = Math.pow(10, q.s / 20) * k; A += w * k; B += w * q.f; } }
+          f = A > 0 ? B / A : best;
+        }
+      }
+    }
+    this.track(tc, f);
+  }
+  // consecutive frames near the running mean of the last five (~0.1 s, about one vibrato cycle) form a burst;
+  // a jump to the other tone, a gap, or more than 25 % of travel ends it
+  track(t, f) {
+    const q = this.nf % this.pcap; this.pT[q] = t; this.pF[q] = f; this.nf++;
+    const c = this.cur;
+    if (f && c && t - c.t1 < 0.07) {
+      const k = c.fs.length, m = Math.min(5, k); let ref = 0; for (let i = k - m; i < k; i++) ref += c.fs[i]; ref /= m;
+      const lo = Math.min(c.lo, f), hi = Math.max(c.hi, f);
+      if (Math.abs(Math.log(f / ref)) < 0.045 && hi / lo < 1.25) { c.t1 = t; c.ts.push(t); c.fs.push(f); c.lo = lo; c.hi = hi; this.now = { t, f: (ref * m + f) / (m + 1), b: c }; return; }
+    }
+    if (!f && c && t - c.t1 < 0.045) return;   // one or two missed frames inside a burst are fine
+    if (c) this.close(c);
+    this.cur = f ? { id: ++this.nB, t0: t, t1: t, ts: [t], fs: [f], lo: f, hi: f } : null;
+    this.now = f ? { t, f, b: this.cur } : null;
+  }
+  // a burst is steady (pitch within 6 %, vibrato averaged out), or falling as a pass would make it (one way,
+  // at most 25 %; kept only if the tone jumps at both ends, see sirenTones), or a sweep ("woo"), which is dropped
+  close(b) {
+    const n = b.fs.length, dur = b.t1 - b.t0, sm = new Float64Array(n);
+    for (let i = 0; i < n; i++) { let a = 0, q = 0; for (let j = Math.max(0, i - 2); j <= Math.min(n - 1, i + 2); j++) { a += b.fs[j]; q++; } sm[i] = a / q; }
+    let lo = Infinity, hi = 0, up = 0; for (let i = 0; i < n; i++) { if (sm[i] < lo) lo = sm[i]; if (sm[i] > hi) hi = sm[i]; if (i >= 3) up = Math.max(up, sm[i] / sm[i - 3] - 1); }
+    const fall = sm[0] - sm[n - 1];
+    b.kind = hi / lo <= 1.06 ? 'S' : (up < 0.006 && fall > 0.7 * (hi - lo) && dur <= 1.2) ? 'F' : 'W';
+    if (b.kind === 'W') { if (dur > 0.12) this.sweep = b.t1; return; }
+    if (dur < 0.2 || dur > 1.6) return;
+    b.fm = median(b.fs); b.tm = (b.t0 + b.t1) / 2; b.fa = sm[0]; b.fz = sm[n - 1]; b.m0 = this.mn; b.fv = 0;
+    this.refine(b); b.m1 = this.mn; b.nm = b.m1 - b.m0;
+    this.bursts.push(b); while (this.bursts.length && this.bursts[0].t1 < this.t - 40) this.bursts.shift();
+    this.ver++;
+  }
+  // what is sounding now: 'pp' (a steady tone; tone 0 = high, 1 = low, -1 = not yet known) or 'woo' (a sweep)
+  state() {
+    const t = this.t, nw = this.now;
+    if (this.sweep && t - this.sweep < 0.6) return { kind: 'woo', f: nw && t - nw.t < 0.2 ? nw.f : 0 };
+    if (!nw || t - nw.t > 0.2 || !nw.b || nw.b.ts.length < 6) return { kind: null, f: 0 };
+    const last = this.bursts[this.bursts.length - 1]; let tone = -1;
+    if (last && nw.b !== last && nw.b.t0 - last.t1 < 0.3) { const r = Math.log(nw.f / last.fz); tone = r > 0.06 ? 0 : r < -0.06 ? 1 : -1; }
+    return { kind: 'pp', f: nw.f, tone };
+  }
+  // precise frequency of a burst every 50 ms: each harmonic is mixed down with a reference that follows the frame
+  // pitches (a straight line in time), low-passed and decimated to 1 kHz; reference + beat phase = received phase.
+  // Its slope over 0.2 s windows (with the vibrato, if found, fitted as sine terms) is the frequency.
+  refine(b) {
+    const fs = this.fs, n0 = Math.ceil((b.t0 + 0.025) * fs), n1 = Math.floor((b.t1 - 0.025) * fs);
+    if (n0 < this.raw.oldest() || n1 - n0 < 0.15 * fs) return;
+    const tm = b.tm; let S = 0, Sx = 0, Sy = 0, Sxx = 0, Sxy = 0;
+    for (let i = 0; i < b.ts.length; i++) { const x = b.ts[i] - tm, y = b.fs[i]; S++; Sx += x; Sy += y; Sxx += x * x; Sxy += x * y; }
+    const den = S * Sxx - Sx * Sx, sl = den > 0 ? (S * Sxy - Sx * Sy) / den : 0, fa = (Sy - sl * Sx) / S;
+    const B = this.B4, nb = Math.floor((n1 - n0) / B), x = new Float32Array(nb * B); this.raw.get(n0, nb * B, x);
+    const H = this.h, hm = (H.length - 1) / 2, chans = [];
+    for (let k = 1; k <= this.o.K && k * fa * 1.06 < this.fAna; k++) {
+      const ur = new Float64Array(nb), ui = new Float64Array(nb);
+      for (let j = 0; j < nb; j++) {
+        const nS = n0 + j * B, tau0 = nS / fs - tm, cyc = k * (fa * tau0 + 0.5 * sl * tau0 * tau0), th = TAU * (cyc - Math.floor(cyc));
+        let c = Math.cos(th), s = -Math.sin(th); const tauC = (nS + (B - 1) / 2) / fs - tm, w = TAU * k * (fa + sl * tauC) / fs, cw = Math.cos(w), sw = Math.sin(w);
+        let sr = 0, si = 0; for (let i = 0; i < B; i++) { const v = x[j * B + i]; sr += v * c; si += v * s; const t2 = c * cw + s * sw; s = s * cw - c * sw; c = t2; }
+        ur[j] = sr; ui[j] = si;
+      }
+      const T = [], ph = [], am = []; let prev = 0, acc = 0;
+      for (let j = hm; j + hm < nb; j += 4) {
+        let a = 0, q = 0; for (let i = -hm; i <= hm; i++) { a += H[i + hm] * ur[j + i]; q += H[i + hm] * ui[j + i]; }
+        const p = Math.atan2(q, a); if (T.length) { let d = p - prev; d -= TAU * Math.round(d / TAU); acc += d; } else acc = p; prev = p;
+        const t = (n0 + j * B + (B - 1) / 2) / fs, tau = t - tm;
+        T.push(t); ph.push(fa * tau + 0.5 * sl * tau * tau + acc / (TAU * k)); am.push(Math.hypot(a, q));
+      }
+      if (T.length < 20) continue;
+      chans.push({ k, T, ph, am, amed: median(am) });
+    }
+    if (!chans.length) return;
+    // vibrato: periodogram of what a cubic leaves in the strongest harmonic's phase, 4-18 Hz
+    let best = chans[0]; for (const ch of chans) if (ch.amed > best.amed) best = ch;
+    let fv = 0;
+    { const rows = best.T.map(t => { const u = t - tm; return [1, u, u * u, u * u * u]; }), R = lsq(rows, best.ph);
+      if (R) { const r = best.ph.map((y, i) => y - rows[i].reduce((s, v, a) => s + v * R.beta[a], 0));
+        const pw = []; for (let f = 4; f <= 18.0001; f += 0.05) { let a = 0, q = 0; for (let i = 0; i < r.length; i++) { const ang = TAU * f * best.T[i]; a += r[i] * Math.cos(ang); q += r[i] * Math.sin(ang); } pw.push([f, a * a + q * q]); }
+        let ip = 0; for (let i = 1; i < pw.length; i++) if (pw[i][1] > pw[ip][1]) ip = i;
+        const pk = pw[ip], amp = 2 * Math.sqrt(pk[1]) / r.length;   // vibrato size in cycles of the fundamental
+        if (pk[1] > 25 * median(pw.map(q => q[1])) && amp > 0.003 && b.t1 - b.t0 > 0.3) {
+          fv = pk[0]; if (ip > 0 && ip < pw.length - 1) { const a = Math.sqrt(pw[ip - 1][1]), m = Math.sqrt(pk[1]), c = Math.sqrt(pw[ip + 1][1]), dn = a - 2 * m + c; if (dn < 0) fv += 0.05 * 0.5 * (a - c) / dn; } } } }
+    b.fv = fv;
+    // windows
+    const Lw = fv ? Math.max(0.2, 2 / fv) : 0.2, tA = chans[0].T[0], tB = chans[0].T[chans[0].T.length - 1];
+    const centres = []; if (tB - tA < Lw) centres.push((tA + tB) / 2); else for (let c = tA + Lw / 2; c <= tB - Lw / 2 + 1e-9; c += 0.05) centres.push(c);
+    const half = tB - tA < Lw ? (tB - tA) / 2 + 1e-6 : Lw / 2;
+    for (const tc of centres) {
+      const est = [];
+      for (const ch of chans) {
+        const rows = [], y = [], lim = 0.2 * ch.amed;
+        for (let i = 0; i < ch.T.length; i++) { const u = ch.T[i] - tc; if (Math.abs(u) > half || ch.am[i] < lim) continue;
+          const r = [1, u, u * u]; if (fv) { const a = TAU * fv * ch.T[i]; r.push(Math.sin(a), Math.cos(a), Math.sin(2 * a), Math.cos(2 * a)); } rows.push(r); y.push(ch.ph[i]); }
+        if (rows.length < Math.max(12, rows[0] ? rows[0].length * 3 : 12)) continue;
+        const R = lsq(rows, y); if (!R) continue;
+        const s2 = R.rss / Math.max(1, R.n - R.p), rmsRad = Math.sqrt(s2) * TAU * ch.k; if (rmsRad > 0.6) continue;
+        est.push({ f: R.beta[1], s: Math.sqrt(Math.max(1e-30, s2 * R.Ai[1][1])), k: ch.k });
+      }
+      if (!est.length) continue;
+      let w = 0, m = 0; for (const e of est) { w += 1 / (e.s * e.s); m += e.f / (e.s * e.s); } m /= w;
+      for (let it = 0; it < 2 && est.length > 2; it++) { let a = 0, q = 0; for (const e of est) { const u = Math.abs(e.f - m) / e.s, ww = (u > 3 ? 3 / u : 1) / (e.s * e.s); a += ww; q += ww * e.f; } m = q / a; w = a; }
+      let chi = 0; for (const e of est) chi += ((e.f - m) / e.s) ** 2; chi /= Math.max(1, est.length - 1);
+      const j = this.mn % this.mcap; this.mT[j] = tc; this.mF[j] = m; this.mS[j] = Math.sqrt(1 / w) * Math.sqrt(Math.max(1, chi)); this.mB[j] = b.id; this.mW[j] = 2 * half; this.mn++;
+    }
+  }
+  // frame pitches of the last 'span' seconds: [{t, f}] (f = 0: no pitch)
+  frames(span) { const out = [], t0 = this.t - span; for (let i = Math.max(0, this.nf - this.pcap); i < this.nf; i++) { const j = i % this.pcap; if (this.pT[j] >= t0) out.push({ t: this.pT[j], f: this.pF[j] }); } return out; }
+  // measurements of the last 'span' seconds: [{t, f, s, b}] oldest first
+  recent(span) { const out = [], t0 = this.t - span; for (let i = Math.max(0, this.mn - this.mcap); i < this.mn; i++) { const j = i % this.mcap; if (this.mT[j] >= t0) out.push({ t: this.mT[j], f: this.mF[j], s: this.mS[j], b: this.mB[j], w: this.mW[j] }); } return out; }
+}
+// tone of each burst: a high burst sits between two lower ones (the tones alternate; Doppler drifts far more slowly)
+// (a falling burst counts only between two others that it meets with a jump at both ends: a pass caught mid-burst,
+// not part of a sweep)
+function sirenTones(B) {
+  B.forEach((b, i) => { const p = B[i - 1], q = B[i + 1];
+    b.ok = b.kind === 'S' || !!(p && q && b.t0 - p.t1 < 0.3 && q.t0 - b.t1 < 0.3 && Math.abs(Math.log(b.fa / p.fz)) > 0.06 && Math.abs(Math.log(q.fa / b.fz)) > 0.06); });
+  const V = B.filter(b => b.ok);
+  for (const b of B) b.tone = -1;
+  for (let i = 0; i < V.length; i++) {
+    const b = V[i], nb = [V[i - 1], V[i + 1]].filter(x => x && Math.abs(x.tm - b.tm) < 1.9);
+    if (!nb.length) continue;
+    const r = nb.map(x => Math.log(b.fm / x.fm));
+    b.tone = r.every(x => x > 0.06) ? 0 : r.every(x => x < -0.06) ? 1 : -1;   // 0 = high ("pee"), 1 = low ("poh")
+  }
+  return B;
+}
+// Emission time (relative to tc, the moment of closest approach) of the sound heard at tc + s, from a source that
+// passes along a straight line at distance d with speed v + a*tau (a = 0: closed form; otherwise Newton from it)
+function sirenTau(s, v, d, a, c) {
+  const c2 = c * c, v2 = v * v;
+  let u = (c2 * s - Math.sqrt(Math.max(0, c2 * (d * d + v2 * s * s) - v2 * d * d))) / (c2 - v2);
+  if (a) for (let it = 0; it < 8; it++) { const x = u * (v + 0.5 * a * u), R = Math.sqrt(d * d + x * x), du = (u + R / c - s) / (1 + x * (v + a * u) / (R * c)); u -= du; if (Math.abs(du) < 1e-11) break; }
+  return u;
+}
+// heard / emitted frequency at t (P = [F high, F low, v, d, tc, a]); with W > 0, as a straight-line fit of the
+// phase over W seconds sees it: that slope is the instantaneous value averaged with a parabolic weight, done here
+// with the 3-point Gauss rule for that weight (exact up to 5th-order terms)
+function sirenG(t, P, c, W) {
+  const v = P[2], d = P[3], tc = P[4], a = P[5] || 0;
+  const g = s => { const u = sirenTau(s, v, d, a, c), x = u * (v + 0.5 * a * u), R = Math.sqrt(d * d + x * x); return 1 / (1 + x * (v + a * u) / (R * c)); };
+  if (W > 0) { const h = 0.3273268354 * W; return 0.5333333333 * g(t - tc) + 0.2333333333 * (g(t - tc - h) + g(t - tc + h)); }
+  return g(t - tc);
+}
+// fit of both tones at once: P = [F high, F low, v, d, tc] at constant speed, then with an acceleration a as well;
+// the acceleration is kept only when it fits clearly better (ambulances slow down and speed up at crossings)
+function sirenFit(T, Fq, S, G, c, guess, Wd, accel, warm, Bid) {
+  const n = T.length; if (n < 16) return null;
+  const res = P => { const r = new Float64Array(n); for (let i = 0; i < n; i++) r[i] = (Fq[i] - P[G[i]] * sirenG(T[i], P, c, Wd ? Wd[i] : 0)) / S[i]; return r; };
+  // the speed must stay positive over the whole recording (it may not stop and reverse inside it)
+  const fix = P => { P[2] = Math.max(0.05, Math.min(0.9 * c, P[2])); P[3] = Math.max(0.05, P[3]);
+    if (P.length > 5) P[5] = clamp(P[5], -0.9 * P[2] / Math.max(0.5, T[n - 1] - P[4] + 0.5), 0.9 * P[2] / Math.max(0.5, P[4] - T[0] + 0.5)); return P; };
+  const steps = [P => Math.max(1e-7 * P[0], 1e-6), P => Math.max(1e-7 * P[1], 1e-6), P => Math.max(1e-5 * P[2], 1e-5), P => Math.max(1e-5 * P[3], 1e-5), () => 1e-5, () => 1e-4];
+  let best = null;
+  for (const m of warm ? [1] : [0.5, 1, 2]) { const P0 = guess.slice(0, 5); P0[3] *= m; const R = lmFit(res, P0, fix, steps.slice(0, 5)); if (!best || R.C < best.C) best = R; }
+  let acc = false;
+  if (accel) { let b6 = null;
+    for (const a0 of warm ? [guess[5] || 0] : [0, -0.6, 0.6]) { const R = lmFit(res, fix(best.P.concat([a0])), fix, steps); if (!b6 || R.C < b6.C) b6 = R; }
+    const chi6 = b6.C / Math.max(1, n - 6);
+    if ((best.C - b6.C) / Math.max(1, chi6) > 25) { best = b6; acc = true; } }
+  // error bars, scaled by the scatter actually seen. The values within one note are not independent (overlapping
+  // windows, and anything that moves a whole note: an echo, a siren whose notes are not all exactly alike), so the
+  // scatter of the note averages counts as well: chiB is 1 for independent values and grows with that correlation.
+  const np = best.P.length, chi = best.C / Math.max(1, n - np), P = best.P, r = res(P);
+  let chiB = Wd ? Math.max(1, median(Wd) / 0.05) : 1;
+  if (Bid) { const m = new Map(); for (let i = 0; i < n; i++) { const e = m.get(Bid[i]) || [0, 0]; e[0] += r[i]; e[1]++; m.set(Bid[i], e); }
+    let q = 0; for (const e of m.values()) q += e[0] * e[0] / e[1]; if (m.size > np + 2) chiB = Math.max(chiB, q / (m.size - np)); }
+  const k = Math.sqrt(Math.max(1, chi, chiB)), sd = best.cov ? best.cov.map((row, i) => Math.sqrt(Math.max(0, row[i])) * k) : new Array(np).fill(NaN);
+  let e2 = 0; for (let i = 0; i < n; i++) e2 += (r[i] * S[i]) ** 2;
+  return { F: [P[0], P[1]], v: P[2], d: P[3], tc: P[4], a: acc ? P[5] : 0, sF: [sd[0], sd[1]], sv: sd[2], sd: sd[3], stc: sd[4], sa: acc ? sd[5] : 0, acc, chi, chiB, n, P, r, rmsHz: Math.sqrt(e2 / n) };
+}
+// watches the siren measurements and reports each completed pass once (later fits of the same pass refine it)
+class SirenWatch {
+  constructor() { this.found = []; this.accel = true; this.ver = -1; this.floor = -Infinity; }
+  clear(t) { this.found = []; this.ver = -1; this.floor = isFinite(t) ? t : -Infinity; }   // passes before t are not looked for again
+  data(S, span) {
+    const B = sirenTones(S.bursts.filter(b => b.t1 > S.t - span - 2 && b.nm > 0)), tone = new Map();
+    // a note far from the other notes of its tone (more than any Doppler shift could explain) is some other sound
+    for (let it = 0; it < 2; it++) for (const g of [0, 1]) { const m = median(B.filter(b => b.tone === g).map(b => b.fm)); for (const b of B) if (b.tone === g && Math.abs(Math.log(b.fm / m)) > 0.12) b.tone = -1; }
+    for (const b of B) tone.set(b.id, b.tone);
+    const M = S.recent(span).filter(m => tone.get(m.b) >= 0);
+    return { B, T: M.map(m => m.t), F: M.map(m => m.f), Sg: M.map(m => m.s), G: M.map(m => tone.get(m.b)), Bid: M.map(m => m.b), Wd: M.map(m => m.w) };
+  }
+  analyse(S, c, from, lo, force, prev) {
+    const D = this.data(S, 16), n = D.T.length; if (n < 16) return null;
+    const lv = [0, 1].map(g => median(D.F.filter((_, i) => D.G[i] === g)));
+    if (!(lv[0] > 0 && lv[1] > 0) || !(lv[0] / lv[1] > 1.06 && lv[0] / lv[1] < 1.8)) return null;
+    const nz = D.F.map((f, i) => f / lv[D.G[i]]), tEnd = D.T[n - 1];
+    // steepest fall of the normalised trace (both tones together), smoothed over +-0.4 s
+    let bi = -1, bsl = 0;
+    for (let i = 0; i < n; i++) { const t = D.T[i]; if (t < from || (!force && (tEnd - t < 1.2 || t - D.T[0] < 0.8))) continue;
+      let s0 = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; for (let k = 0; k < n; k++) { const x = D.T[k] - t; if (Math.abs(x) > 0.4) continue; s0++; sx += x; sy += nz[k]; sxx += x * x; sxy += x * nz[k]; }
+      if (s0 < 6) continue; const sl = (s0 * sxy - sx * sy) / (s0 * sxx - sx * sx); if (sl < bsl) { bsl = sl; bi = i; } }
+    if (bi < 0) return null;
+    const tc0 = D.T[bi]; let sel = []; for (let i = 0; i < n; i++) if (Math.abs(D.T[i] - tc0) <= 6 && D.T[i] >= lo) sel.push(i);
+    const pre = sel.filter(i => D.T[i] < tc0 - 0.6).map(i => nz[i]), post = sel.filter(i => D.T[i] > tc0 + 0.6).map(i => nz[i]);
+    if (pre.length < 4 || post.length < 4 || !sel.some(i => D.G[i] === 0) || !sel.some(i => D.G[i] === 1)) return null;
+    const na = median(pre.slice(0, Math.max(4, pre.length >> 1))), nr = median(post.slice(-Math.max(4, post.length >> 1))), drop = (na - nr) / (na + nr);
+    if (!(drop > 4e-4)) return null;
+    const rest = 2 * na * nr / (na + nr), v0 = Math.min(0.5 * c, 1.15 * c * drop), d0 = clamp(v0 * v0 / (c * Math.max(1e-9, -bsl)), 0.3, 300);
+    let R = null, guess = [lv[0] * rest, lv[1] * rest, v0, d0, tc0], warm = false, off2 = 0;
+    if (prev && Math.abs(prev.tc - tc0) < 1.5) { guess = prev.P.slice(); warm = true; }
+    const fit = () => { const nb = new Map(); for (const i of sel) nb.set(D.Bid[i], (nb.get(D.Bid[i]) || 0) + 1);
+      return sirenFit(sel.map(i => D.T[i]), sel.map(i => D.F[i]), sel.map(i => Math.sqrt(D.Sg[i] ** 2 + (5e-6 * D.F[i]) ** 2 + nb.get(D.Bid[i]) * off2)), sel.map(i => D.G[i]), c, guess, sel.map(i => D.Wd[i]), this.accel, warm, sel.map(i => D.Bid[i])); };
+    for (let pass = 0; pass < 3; pass++) {   // a burst that does not fit (another sound, a wrong tone) is dropped and the fit repeated
+      R = fit(); if (!R) return null;
+      const per = new Map(); sel.forEach((i, j) => { const id = D.Bid[i], e = per.get(id) || [0, 0]; e[0] += R.r[j] * R.r[j]; e[1]++; per.set(id, e); });
+      const rms = new Map(); for (const [id, e] of per) rms.set(id, Math.sqrt(e[0] / e[1]));
+      const lim = Math.max(5, 4 * median(Array.from(rms.values()))), bad = new Set(Array.from(rms).filter(([, x]) => x > lim).map(([id]) => id));
+      if (!bad.size) break;
+      const keep = sel.filter(i => !bad.has(D.Bid[i])); if (keep.length < 16) return null;
+      sel = keep; guess = R.P.slice(); warm = true;
+    }
+    // Scatter from note to note beyond the noise (echoes, notes that are not all exactly alike) is shared by every value
+    // of a note. Its size is estimated from the note averages of the residuals, and the fit repeated with it added:
+    // each note then counts about once, so a few loud notes near the pass cannot dominate, and the error bars widen.
+    { const by = new Map(), ovl = Math.max(1, median(sel.map(i => D.Wd[i])) / 0.05);
+      sel.forEach((i, j) => { const e = by.get(D.Bid[i]) || [0, 0, 0]; e[0] += R.r[j] * Math.sqrt(D.Sg[i] ** 2 + (5e-6 * D.F[i]) ** 2); e[1] += D.Sg[i] ** 2; e[2]++; by.set(D.Bid[i], e); });
+      const B = by.size, np = R.P.length; let q = 0, v = 0; for (const e of by.values()) { q += (e[0] / e[2]) ** 2; v += ovl * e[1] / (e[2] * e[2]); }
+      if (B > np + 2) { off2 = Math.max(0, (q * B / (B - np) - v) / B); if (off2 > 0) { guess = R.P.slice(); warm = true; const R2 = fit(); if (R2) R = R2; } } }
+    R.off = Math.sqrt(off2);
+    const ts = sel.map(i => D.T[i]); R.t0 = ts[0]; R.t1 = ts[ts.length - 1]; R.drop = drop; R.nb = new Set(sel.map(i => D.Bid[i])).size; R.c = c;
+    return R;
+  }
+  // analysis on request: also a pass that has only just happened
+  force(S, c) {
+    const np = this.found.length, lastTc = np ? this.found[np - 1].tc : -Infinity, R = this.analyse(S, c, Math.max(lastTc + 4, this.floor), lastTc + 1, true);
+    if (!R || !(R.v > 1.4 && R.v < 0.8 * c && R.d > 0.5 && R.d < 300 && R.F[0] > R.F[1] && R.sv < 0.3 * R.v)) return null;
+    R.n0 = np + 1; R.manual = true; this.found.push(R); this.ver = -1; return R;
+  }
+  // an ambulance passing at walking pace or slower, or closer than half a metre, is not one (small wiggles from echoes can
+  // look like a tiny pass)
+  ok(R, tEnd, c) { return R.v > 1.4 && R.v < 0.8 * c && R.d > 0.5 && R.d < 300 && R.sv < 0.1 * R.v + 0.2 && R.rmsHz < 0.15 * R.F[1] * 2 * R.v / c && R.tc > R.t0 + 0.6 && R.tc < tEnd - 0.8 && R.F[0] > R.F[1]; }
+  check(S, c) {
+    if (S.ver === this.ver && c === this.c) return null;   // nothing new since the last look
+    this.ver = S.ver; this.c = c;
+    const prev = this.found, np = prev.length, lastTc = np ? prev[np - 1].tc : -Infinity, tEnd = S.t; let upd = null;
+    if (np && tEnd - lastTc < 5) { const R = this.analyse(S, c, lastTc - 1.5, np > 1 ? prev[np - 2].tc + 1 : -Infinity, false, prev[np - 1]), P = prev[np - 1];
+      if (R && Math.abs(R.tc - P.tc) < 1.5 && this.ok(R, tEnd, c)) { Object.assign(P, R, { n0: P.n0 }); upd = P; } }
+    const R = this.analyse(S, c, Math.max(lastTc + 4, this.floor), lastTc + 1);
+    if (R && this.ok(R, tEnd, c) && !prev.some(p => Math.abs(p.tc - R.tc) < 4)) { R.n0 = prev.length + 1; prev.push(R); return { pass: R, isNew: true }; }
+    return upd ? { pass: upd, isNew: false } : null;
+  }
+}
+
 // ---------------- test signals ----------------
 function partials(nh, tilt, R) { const a = []; let p = 0; for (let k = 1; k <= nh; k++) { const amp = Math.pow(10, -tilt * Math.log2(k) / 20); a.push({ k, a: amp, ph: R() }); p += amp * amp / 2; } const s = 1 / Math.sqrt(p); a.forEach(q => q.a *= s); return a; }
 class Noise { constructor(seed) { this.r = rng(seed); this.spare = null; }
@@ -1196,6 +1611,65 @@ class PassGen { // a steady tone passing by on a straight line, again and again
 }
 
 
+// A passing ambulance, again and again; every pass is a different vehicle with its own siren
+// (vary 0: exactly the standard 960/770 Hz, 0.65 s; 1: a little different per vehicle; 2: very different).
+class SirenGen {
+  constructor(fs, p) { this.fs = fs; this.n = 0; this.set(p || {}); }
+  set(p) {
+    this.p = Object.assign({ v: 50 / 3.6, d: 6, a: 0, period: 18, snr: 25, vary: 1, wail: false, ground: 0, hs: 1.9, ho: 1.2, c: 343.2, level: -20, seed: 11 }, p);
+    this.cars = new Map(); this.nz = new Noise(this.p.seed * 7919 + 13); this.sc = Math.pow(10, this.p.level / 20); this.nr = isFinite(this.p.snr) ? this.sc * Math.pow(10, -this.p.snr / 20) : 0;
+    const P = this.p, dz = P.hs - P.ho, dg = P.hs + P.ho;
+    this.paths = [{ d: P.d, g: 1 }];
+    if (P.ground) { const dh = Math.sqrt(Math.max(0, P.d * P.d - dz * dz)); this.paths.push({ d: Math.sqrt(dh * dh + dg * dg), g: P.ground }); }
+    if (P.wall) this.paths.push({ d: 2 * P.wallAt - P.d, g: P.wall });   // reflection from a wall across the road, wallAt m away
+  }
+  car(k) {
+    let s = this.cars.get(k); if (s) return s;
+    const R = rng(this.p.seed * 1000 + k * 17 + 1), u = () => 2 * R() - 1, V = this.p.vary | 0;
+    const df = [0, 0.012, 0.04][V], dt = [0, 0.05, 0.15][V];
+    const fh = 960 * (1 + df * u()), fl = 770 * (1 + df * u()), th = 0.65 * (1 + dt * u()), tl = 0.65 * (1 + dt * u()), gap = V && R() < 0.4 ? 0.07 : 0;
+    const fm = V === 0 || R() < 0.7, fv = 10 * (1 + [0, 0.08, 0.2][V] * u()), dep = fm ? (V === 0 ? 0.008 : 0.003 + 0.015 * R()) : 0.2 + 0.5 * R();
+    const rich = V === 0 ? 0.7 : R(), parts = []; let pw = 0;
+    for (let h = 1; h <= 12; h++) { const a = h === 1 ? 1 : (h % 2 ? 1 : 0.6) * Math.pow(h, -1 - 2 * (1 - rich)) * (V ? 0.6 + 0.8 * R() : 1); parts.push({ h, a, ph: R() }); pw += a * a / 2; }
+    parts.forEach(q => q.a /= Math.sqrt(pw));
+    s = { fh, fl, th, tl, gap, fm, fv, dep, parts, off: R() * (th + tl + 2 * gap), segPh: R() };
+    this.cars.set(k, s); return s;
+  }
+  // siren at source time te: phase (cycles), gain; wail ("woo") over [tc - 3.4, tc - 1.0] when enabled
+  src(car, te, tc) {
+    const p = this.p;
+    if (p.wail && te > tc - 3.4 && te < tc - 1.0) { const P = 2.0, f0 = 650, f1 = 1500, u = te - (tc - 3.4), k = Math.floor(u / P), w = u - k * P, h = P / 2;
+      const ph = k * (f0 + f1) * h + (w < h ? f0 * w + (f1 - f0) * w * w / P : f0 * h + (f1 - f0) * h * h / P + f1 * (w - h) - (f1 - f0) * (w - h) ** 2 / P);
+      return { ph, g: 1 }; }
+    const cyc = car.th + car.tl + 2 * car.gap, u = te + car.off, kc = Math.floor(u / cyc); let w = u - kc * cyc, F, a;
+    if (w < car.th) { F = car.fh; a = te - w; } else if (w < car.th + car.gap) return { ph: 0, g: 0 };
+    else if (w < car.th + car.gap + car.tl) { F = car.fl; a = te - (w - car.th - car.gap); } else return { ph: 0, g: 0 };
+    if (p.jit) { const r = rng(kc * 2 + (F === car.fh ? 0 : 1) + 7919 * this.p.seed); F *= 1 + p.jit * (r() + r() + r() - 1.5) * 2; }   // each note a little off
+    let ph = F * (te - a) + car.segPh, g = 1;
+    if (car.fm) ph -= F * car.dep / (TAU * car.fv) * (Math.cos(TAU * car.fv * te) - Math.cos(TAU * car.fv * a));
+    else g = 1 - car.dep / 2 + car.dep / 2 * Math.sin(TAU * car.fv * te);
+    return { ph, g };
+  }
+  tc(t) { const P = this.p.period; return (Math.floor(t / P) + 0.5) * P; }
+  fill(out) {
+    const fs = this.fs, p = this.p, c = p.c, v = p.v, nr = this.nr;
+    for (let i = 0; i < out.length; i++) {
+      const t = this.n / fs, tc = this.tc(t), s = t - tc, car = this.car(Math.round(tc / p.period - 0.5)), e = p.period / 2 - Math.abs(s);
+      const fade = e > 1.2 ? 1 : e < 0.2 ? 0 : 0.5 - 0.5 * Math.cos(Math.PI * (e - 0.2)); let y = 0;
+      for (const path of this.paths) {
+        const d = path.d, u = sirenTau(s, v, d, p.a, c), x = u * (v + 0.5 * p.a * u), R = Math.sqrt(d * d + x * x), te = tc + u;
+        const S = this.src(car, te, tc); if (!S.g) continue;
+        let q = 0; for (const h of car.parts) q += h.a * Math.sin(TAU * (h.h * S.ph + h.ph));
+        y += fade * path.g * S.g * this.sc * p.d / Math.max(R, 0.05) * q;
+      }
+      if (p.horn) { const u = t % 5; if (u > 2 && u < 2.8) y += 0.5 * this.sc * (Math.sin(TAU * 500 * t) + 0.5 * Math.sin(TAU * 1000 * t) + 0.3 * Math.sin(TAU * 1500 * t)); }
+      out[i] = y + (nr ? nr * this.nz.g() : 0); this.n++;
+    }
+    return out;
+  }
+  truth(t) { const p = this.p, tc = this.tc(t), car = this.car(Math.round(tc / p.period - 0.5)); return { v: p.v, d: p.d, a: p.a, fh: car.fh, fl: car.fl, tc, car }; }
+}
+
 // ---------------- accuracy test (used by the page and by the build) ----------------
 const bench = {
   cases: [
@@ -1208,11 +1682,23 @@ const bench = {
     { k: 'pass', p: { F0: 500, nh: 6, snr: 20, mover: 'src', v: 27.78, d: 8, period: 14 } },
     { k: 'pass', p: { F0: 800, nh: 4, snr: 20, mover: 'src', v: 4, d: 2, period: 14 } },
     { k: 'pass', p: { F0: 400, nh: 8, snr: 20, mover: 'src', v: 15, d: 5, period: 12, ground: 0.6 } },
+    { k: 'amb', p: { v: 50 / 3.6, d: 6, vary: 0, snr: 25, period: 18 } },
+    { k: 'amb', p: { v: 50 / 3.6, d: 6, vary: 2, snr: 15, period: 18 } },
+    { k: 'amb', p: { v: 40 / 3.6, d: 8, vary: 1, snr: 20, period: 18, a: -1.5, wail: true } },
+    { k: 'amb', p: { v: 80 / 3.6, d: 12, vary: 1, snr: 20, period: 18, ground: 0.5 } },
   ],
   // 'ref': 15 s, reference from 0.9-2.85 s, RMS speed error (m/s) with a 0.2 s window, mean shown sigma, distance error at the end (m)
   // 'pass': three passes, mean |speed error| (km/h), mean shown sigma (km/h), mean |closest-distance error| (m)
+  // 'amb': three ambulances (each with its own siren), the same three numbers; the speed is the one at closest approach
   run(i) {
     const b = this.cases[i], fs = 48000, c = soundSpeed(20), p = Object.assign({ c }, b.p), buf = new Float32Array(960);
+    if (b.k === 'amb') {
+      const g = new SirenGen(fs, p), S = new Siren(fs), W = new SirenWatch(); let next = 0.5;
+      for (let n = 0; n < 3 * p.period * fs; n += buf.length) { g.fill(buf); S.push(buf); if (S.t >= next) { next += 0.5; W.check(S, c); } }
+      const F = W.found.filter(q => Math.abs(q.tc - g.truth(q.tc).tc) < 1.5); if (!F.length) return { v: NaN, s: NaN, x: NaN, unit: 'km/h', n: 0 };
+      const ev = F.reduce((a, q) => a + Math.abs(q.v - p.v), 0) / F.length, es = F.reduce((a, q) => a + q.sv, 0) / F.length, ed = F.reduce((a, q) => a + Math.abs(q.d - p.d), 0) / F.length;
+      return { v: ev * 3.6, s: es * 3.6, x: ed, unit: 'km/h', n: F.length };
+    }
     if (b.k === 'ref') {
       const g = new MoveGen(fs, p), En = new Tracker(fs, { Wv: 0.2 }); let done = false;
       for (let n = 0; n < 15 * fs; n += buf.length) { g.fill(buf); En.push(buf); if (!done && En.t >= 2.9) { done = true; En.calibrate(0.9, 2.85); } }
@@ -1230,7 +1716,7 @@ const bench = {
   },
 };
 
-return { bench, Tracker, MoveGen, PassGen, PassWatch, motion, passModel, passPhase, passFit, findPass, vFromRatio, dvdr, soundSpeed, fft, rng, bessel4, gd0 };
+return { bench, Siren, SirenWatch, SirenGen, sirenFit, sirenTones, sirenG, sirenTau, median, Tracker, MoveGen, PassGen, PassWatch, motion, passModel, passPhase, passFit, findPass, vFromRatio, dvdr, soundSpeed, fft, rng, bessel4, gd0 };
 })();
 if (typeof module !== 'undefined') module.exports = DP;
 
@@ -1277,6 +1763,16 @@ const ST = {
   '時計': 'Clocks', '端末どうしの時計のずれ（±20 ppm 程度）': 'the clocks of two devices differ (about ±20 ppm)', '止まった状態で基準を測ると消える': 'gone once a reference is measured at rest',
   '精度テスト': 'Accuracy test', '真の値が分かっている合成信号で確かめる': 'checked against synthetic signals with a known truth',
   '条件': 'Condition', '速さの誤差': 'Speed error', '表示した ±1σ': 'Shown ±1σ', '距離の誤差': 'Distance error',
+  '救急車': 'Ambulance', 'ピーポー音から走行速度を出す': 'its speed from the pee-poh siren',
+  '救急車の速さ': 'Ambulance speed', '加速度': 'Acceleration', 'ピー（元の音）': 'Pee (emitted)', 'ポー（元の音）': 'Poh (emitted)', 'いまの音': 'Sound now',
+  '速さの変化': 'Change of speed', '一定': 'Constant', '減速（−1.5 m/s²）': 'Slowing (−1.5 m/s²)', '加速（+1.0 m/s²）': 'Speeding up (+1.0 m/s²)',
+  'サイレンの個体差': 'Differences between sirens', '標準どおり（960 / 770 Hz・0.65 秒ずつ）': 'Standard (960 / 770 Hz, 0.65 s each)',
+  '少し違う（高さ ±1%・長さ ±5%・すき間やビブラートも車ごと）': 'A little different (pitch ±1%, length ±5%, gaps and vibrato per vehicle)', '大きく違う（高さ ±4%・長さ ±15%）': 'Very different (pitch ±4%, length ±15%)',
+  '14 秒': '14 s', '18 秒': '18 s', '24 秒': '24 s', '交差点のウー音を入れる': 'Add the "woo" used at crossings',
+  '加速度 (m/s²)': 'Acceleration (m/s²)', 'ピー (Hz)': 'Pee (Hz)', 'ポー (Hz)': 'Poh (Hz)',
+  'サイレンの高さ・長さ・音色が車ごとに違う': "each vehicle's siren differs in pitch, length and timbre", '決まった値は使わず、車ごとのピー・ポーの高さも当てはめで求める': "no fixed values: each vehicle's pee and poh are fitted too",
+  '加減速': 'Speed changes', '交差点の前後では速さが変わる': 'the speed changes around crossings', '加速度も当てはめ、最接近の瞬間の速さを出す': 'the acceleration is fitted too; the speed at closest approach is shown',
+  '道の形': 'Road shape', '曲がった道や車線変更は、直線を通るモデルから外れる': 'a bend or a lane change departs from the straight-line model', 'まっすぐな道の、見通しのよい場所で': 'on a straight road with a clear view',
 };
 // ---------- language: text written by the script ----------
 const TX = {
@@ -1315,9 +1811,21 @@ const TX = {
     truth_ref: 'テスト信号の真の速さ', truth_pass: 'テスト信号の真の値', err: e => `誤差 ${e}`, tr_pass: (v, d) => `${v} km/h ・ ${d} m`,
     c_val: c => `音速 ${c} m/s`, n_used: (n, m) => `${n} / ${m} 本`,
     tone_go: '鳴らす', tone_stop: '止める', tone_now: f => `${f} Hz を再生中`,
-    bt_run: (n, i) => `計算中：${n}（${i}）…`, bt_done: s => `このブラウザで再計算しました（${s} 秒）。`, bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（20 秒ほど）。', bt_go: 'このブラウザで再計算',
+    bt_run: (n, i) => `計算中：${n}（${i}）…`, bt_done: s => `このブラウザで再計算しました（${s} 秒）。`, bt_info: '表は事前にこのページと同じコードで計算した結果です。ボタンでこのブラウザでも再計算できます（30 秒ほど）。', bt_go: 'このブラウザで再計算',
     f0_ph: '空欄：止まって測る', passes: n => `${n} 回`, ago: s => `${s} 秒前`,
-    bench: ['手でゆっくり往復 1 kHz・倍音4・SNR 30 dB', '歩いて往復 2 kHz 正弦波・SNR 20 dB・時計 +40 ppm', '走って往復 440 Hz・倍音12・SNR 10 dB', '大きく振る 300 Hz・倍音16・SNR 10 dB（マイクが動く）', '雑音が強い 600 Hz・倍音8・SNR −5 dB', 'すれ違い 54 km/h・5 m・400 Hz・SNR 20 dB', 'すれ違い 100 km/h・8 m・500 Hz・SNR 20 dB', 'すれ違い 自転車 14.4 km/h・2 m', 'すれ違い 54 km/h・地面の反射あり'],
+    bench: ['手でゆっくり往復 1 kHz・倍音4・SNR 30 dB', '歩いて往復 2 kHz 正弦波・SNR 20 dB・時計 +40 ppm', '走って往復 440 Hz・倍音12・SNR 10 dB', '大きく振る 300 Hz・倍音16・SNR 10 dB（マイクが動く）', '雑音が強い 600 Hz・倍音8・SNR −5 dB', 'すれ違い 54 km/h・5 m・400 Hz・SNR 20 dB', 'すれ違い 100 km/h・8 m・500 Hz・SNR 20 dB', 'すれ違い 自転車 14.4 km/h・2 m', 'すれ違い 54 km/h・地面の反射あり',
+      '救急車 50 km/h・6 m・標準のサイレン・SNR 25 dB', '救急車 50 km/h・車ごとに大きく違うサイレン（±4%）・SNR 15 dB', '救急車 40 km/h で減速中（−1.5 m/s²）・ウー音あり', '救急車 80 km/h・12 m・地面の反射あり'],
+    hint_ref: '止まった状態で基準を測ってから動かす', hint_pass: '通り過ぎる音のカーブから速さを出す', hint_amb: 'ピーポー音から走行速度を出す',
+    amb_wait: 'サイレンを待っています', amb_listen: 'ピーポー音を聞いています', amb_woo: 'ウー音は使いません（ピーポー音で測ります）',
+    pee: f => `ピー ${f} Hz`, poh: f => `ポー ${f} Hz`, tone_f: f => `${f} Hz`, woo_s: 'ウー（高さが変わり続ける音）',
+    acc_none: '一定とみなした', acc_dn: a => `${a} m/s²（減速中）`, acc_up: a => `${a} m/s²（加速中）`,
+    amb_tones: (h, l, dh, dl) => `この車のサイレン：ピー ${h} Hz・ポー ${l} Hz（標準の 960 / 770 Hz から ${dh}・${dl}）`,
+    amb_hint: '救急車が通り過ぎて 1 秒ほどすると、自動で解析します。歩道など安全な場所から、救急車の通行を妨げないように測ってください。',
+    amb_none: '解析できる通過が見つかりませんでした（通り過ぎる前後に、ピーポーが数回ずつ聞こえているか確かめてください）', amb_manual: '最後の通過を手動で解析しました',
+    main_amb: 'サイレンの周波数', sub_amb: '通過した救急車', sub_amb_s: '車ごとにサイレンの高さも求めます',
+    cap_amb: '細い線は 20 ミリ秒ごとの音の高さ、点は 1 音ごとに精密に測った周波数（黒丸がピー、白丸がポー。ビブラートは除いてあります）。朱色の線は通過ごとに当てはめたカーブ（上がピー、下がポー）、縦の点線が最接近の時刻です。',
+    at_cap: '左端の朱色の印は最新の通過です。ピーとポーは、その車のサイレンが止まって聞いたときの高さです。',
+    f_amb: s => `いま：${s}`, truth_amb: e => `テスト信号の真の値（${e}）`,
   },
   en: {
     title: 'Doppler Speedometer', langBtn: '日本語', start: 'Start', stop: 'Stop',
@@ -1354,9 +1862,21 @@ const TX = {
     truth_ref: 'True speed of the test signal', truth_pass: 'True values of the test signal', err: e => `error ${e}`, tr_pass: (v, d) => `${v} km/h · ${d} m`,
     c_val: c => `speed of sound ${c} m/s`, n_used: (n, m) => `${n} of ${m}`,
     tone_go: 'Play', tone_stop: 'Stop', tone_now: f => `Playing ${f} Hz`,
-    bt_run: (n, i) => `Computing: ${n} (${i})…`, bt_done: s => `Recomputed in this browser (${s} s).`, bt_info: 'The table was computed in advance with the same code as this page. The button recomputes it in this browser (about 20 s).', bt_go: 'Recompute in this browser',
+    bt_run: (n, i) => `Computing: ${n} (${i})…`, bt_done: s => `Recomputed in this browser (${s} s).`, bt_info: 'The table was computed in advance with the same code as this page. The button recomputes it in this browser (about 30 s).', bt_go: 'Recompute in this browser',
     f0_ph: 'empty: measure at rest', passes: n => `${n}`, ago: s => `${s} s ago`,
-    bench: ['Hand back and forth, 1 kHz, 4 harmonics, SNR 30 dB', 'Walk and back, 2 kHz sine, SNR 20 dB, clock +40 ppm', 'Run and back, 440 Hz, 12 harmonics, SNR 10 dB', 'Swing, 300 Hz, 16 harmonics, SNR 10 dB (microphone moves)', 'Heavy noise, 600 Hz, 8 harmonics, SNR −5 dB', 'Pass-by 54 km/h, 5 m, 400 Hz, SNR 20 dB', 'Pass-by 100 km/h, 8 m, 500 Hz, SNR 20 dB', 'Pass-by bicycle 14.4 km/h, 2 m', 'Pass-by 54 km/h with a ground reflection'],
+    bench: ['Hand back and forth, 1 kHz, 4 harmonics, SNR 30 dB', 'Walk and back, 2 kHz sine, SNR 20 dB, clock +40 ppm', 'Run and back, 440 Hz, 12 harmonics, SNR 10 dB', 'Swing, 300 Hz, 16 harmonics, SNR 10 dB (microphone moves)', 'Heavy noise, 600 Hz, 8 harmonics, SNR −5 dB', 'Pass-by 54 km/h, 5 m, 400 Hz, SNR 20 dB', 'Pass-by 100 km/h, 8 m, 500 Hz, SNR 20 dB', 'Pass-by bicycle 14.4 km/h, 2 m', 'Pass-by 54 km/h with a ground reflection',
+      'Ambulance 50 km/h, 6 m, standard siren, SNR 25 dB', 'Ambulance 50 km/h, sirens very different per vehicle (±4%), SNR 15 dB', 'Ambulance at 40 km/h slowing (−1.5 m/s²), with "woo"', 'Ambulance 80 km/h, 12 m, ground reflection'],
+    hint_ref: 'measure a reference at rest, then move', hint_pass: 'speed from the curve of a sound going past', hint_amb: 'its speed from the pee-poh siren',
+    amb_wait: 'Waiting for a siren', amb_listen: 'Listening to the pee-poh', amb_woo: 'The "woo" is not used (the pee-poh is)',
+    pee: f => `Pee ${f} Hz`, poh: f => `Poh ${f} Hz`, tone_f: f => `${f} Hz`, woo_s: 'Woo (pitch keeps sweeping)',
+    acc_none: 'taken as constant', acc_dn: a => `${a} m/s² (slowing)`, acc_up: a => `${a} m/s² (speeding up)`,
+    amb_tones: (h, l, dh, dl) => `This vehicle's siren: pee ${h} Hz, poh ${l} Hz (${dh}, ${dl} from the standard 960 / 770 Hz)`,
+    amb_hint: 'About a second after an ambulance goes past, it is analysed automatically. Measure from a safe place such as the pavement, and never get in an ambulance\'s way.',
+    amb_none: 'No pass that can be analysed was found (check that the pee-poh was heard several times before and after it went past)', amb_manual: 'The last pass was analysed by hand',
+    main_amb: 'Siren frequency', sub_amb: 'Ambulances that passed', sub_amb_s: "with each vehicle's own siren pitches",
+    cap_amb: 'Thin line: the pitch every 20 ms. Dots: each note measured precisely (filled: pee, open: poh; vibrato removed). Vermilion: the curves fitted to each pass (upper: pee, lower: poh). Dotted vertical line: the moment of closest approach.',
+    at_cap: "The vermilion mark on the left is the newest pass. Pee and poh are that vehicle's siren as it would sound standing still.",
+    f_amb: s => `Now: ${s}`, truth_amb: e => `True values of the test signal (${e})`,
   },
 };
 let LG = (() => { const h = location.hash.slice(1); if (h === 'en' || h === 'ja') return h; try { const v = localStorage.getItem('dsm-lang'); if (v === 'en' || v === 'ja') return v; } catch (e) {} return /^ja/i.test(navigator.language || '') ? 'ja' : 'en'; })();
@@ -1370,13 +1890,14 @@ const sc = (el, c) => { if (el.className !== c) el.className = c; };
 const SAID = new Set(), say = (el, k, ...a) => { el._say = k ? [k, a] : null; SAID.add(el); sv(el, k ? t(k, ...a) : ''); };
 const sgn = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
 const dec = s => Math.max(0, Math.min(6, Math.ceil(-Math.log10(Math.max(s, 1e-12)) + 0.3)));
-const BENCH0 = [{"v":0.00016225914615328933,"s":0.00029645535724518693,"x":0.00018115649591894558,"unit":"mm/s"},{"v":0.00030315778181207767,"s":0.0011967968014303294,"x":0.000018168057595524534,"unit":"mm/s"},{"v":0.005429261729342777,"s":0.005421265995038494,"x":0.003267980888499175,"unit":"mm/s"},{"v":0.004691655129190168,"s":0.005309739686827321,"x":-0.004167126263487697,"unit":"mm/s"},{"v":0.026941636990955944,"s":0.021378604335187113,"x":-0.0010805833233833153,"unit":"mm/s"},{"v":0.0016474973193574272,"s":0.004118701946203796,"x":0.005994293213847553,"unit":"km/h","n":3},{"v":0.0035882730003493177,"s":0.003933361011317543,"x":0.00984260865552263,"unit":"km/h","n":3},{"v":0.001731285921766812,"s":0.0015714453360543793,"x":0.0018660501974284334,"unit":"km/h","n":3},{"v":0.01824679790159749,"s":0.010989251886694827,"x":0.058073531952009816,"unit":"km/h","n":3}];
+const BENCH0 = [{"v":0.00016225914615328933,"s":0.00029645535724518693,"x":0.00018115649591894558,"unit":"mm/s"},{"v":0.00030315778181207767,"s":0.0011967968014303294,"x":0.000018168057595524534,"unit":"mm/s"},{"v":0.005429261729342777,"s":0.005421265995038494,"x":0.003267980888499175,"unit":"mm/s"},{"v":0.004691655129190168,"s":0.005309739686827321,"x":-0.004167126263487697,"unit":"mm/s"},{"v":0.026941636990955944,"s":0.021378604335187113,"x":-0.0010805833233833153,"unit":"mm/s"},{"v":0.0016474973193574272,"s":0.004118701946203796,"x":0.005994293213847553,"unit":"km/h","n":3},{"v":0.0035882730003493177,"s":0.003933361011317543,"x":0.00984260865552263,"unit":"km/h","n":3},{"v":0.001731285921766812,"s":0.0015714453360543793,"x":0.0018660501974284334,"unit":"km/h","n":3},{"v":0.01824679790159749,"s":0.010989251886694827,"x":0.058073531952009816,"unit":"km/h","n":3},{"v":0.0027025696452348314,"s":0.0030040856435482924,"x":0.005572678623247877,"unit":"km/h","n":3},{"v":0.002808037749215231,"s":0.008601569785034355,"x":0.001836419407456565,"unit":"km/h","n":3},{"v":0.00400189799476891,"s":0.007561637442038632,"x":0.003060240846098831,"unit":"km/h","n":3},{"v":0.014494607488461498,"s":0.007702057263687132,"x":0.03666150427153051,"unit":"km/h","n":3}];
 
 // ---------- state ----------
 let E = null, FS = 48000, src = 'gen', mode = 'ref', running = false, gen = null, fileBuf = null, filePos = 0, timer = null;
 let actx = null, nextPlay = 0, t0 = 0, produced = 0, mic = null, seen = -1;
 let cal = null, calRun = null, autoCal = false, zeroD = 0, zeroTruth = 0, calLost = false, refD = null;
 let watch = new DP.PassWatch(), passes = [], nextCheck = 0, truthCache = new Map();
+let SE = null, SW = null;   // ambulance mode: siren analyser and pass watcher
 
 // ---------- settings ----------
 const S = () => {
@@ -1387,12 +1908,13 @@ const MOVES = { hand: { motion: 'osc', A: 0.5, P: 3 }, walk: { motion: 'shuttle'
 const snrOf = id => +$(id).value > 40 ? Infinity : +$(id).value;
 const G = () => mode === 'ref'
   ? Object.assign({ F0: Math.min(8000, Math.max(100, +$('g-f').value || 1000)), nh: +$('g-nh').value, snr: snrOf('g-snr'), ppm: +$('g-ppm').value, mover: S().mover, c: S().c, rest: 3, R0: 3, seed: 5 }, MOVES[$('g-mo').value])
-  : { F0: Math.min(4000, Math.max(100, +$('q-f').value || 400)), nh: +$('q-nh').value, snr: snrOf('q-snr'), v: Math.max(0.5, (+$('q-v').value || 54) / 3.6), d: Math.max(0.5, +$('q-d').value || 5), period: +$('q-per').value, ground: $('q-gr').checked ? 0.6 : 0, mover: S().mover, c: S().c, seed: 7 };
-const KEEP = ['s-temp', 's-mv', 's-W', 's-calT', 's-f0', 's-K', 's-fc', 'g-mo', 'g-f', 'g-nh', 'g-snr', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-snr', 'q-per', 'q-gr', 'o-f', 'o-w', 'o-v'];
+  : mode === 'pass' ? { F0: Math.min(4000, Math.max(100, +$('q-f').value || 400)), nh: +$('q-nh').value, snr: snrOf('q-snr'), v: Math.max(0.5, (+$('q-v').value || 54) / 3.6), d: Math.max(0.5, +$('q-d').value || 5), period: +$('q-per').value, ground: $('q-gr').checked ? 0.6 : 0, mover: S().mover, c: S().c, seed: 7 }
+  : { v: Math.min(150, Math.max(5, +$('y-v').value || 50)) / 3.6, d: Math.min(60, Math.max(1, +$('y-d').value || 6)), a: +$('y-a').value || 0, vary: +$('y-vary').value, snr: snrOf('y-snr'), period: +$('y-per').value, wail: $('y-wail').checked, ground: $('y-gr').checked ? 0.5 : 0, c: S().c, seed: 11 };
+const KEEP = ['s-temp', 's-mv', 's-W', 's-calT', 's-f0', 's-K', 's-fc', 'g-mo', 'g-f', 'g-nh', 'g-snr', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-snr', 'q-per', 'q-gr', 'y-v', 'y-d', 'y-a', 'y-vary', 'y-snr', 'y-per', 'y-wail', 'y-gr', 'o-f', 'o-w', 'o-v'];
 try { const v = JSON.parse(localStorage.getItem('dsm') || 'null'); if (v) for (const k in v) { const el = $(k); if (el) { if (el.type === 'checkbox') el.checked = v[k]; else el.value = v[k]; } } } catch (e) {}
-try { const m = localStorage.getItem('dsm-mode'); if (m === 'pass') { mode = 'pass'; $('mode-pass').checked = true; } } catch (e) {}
+try { const m = localStorage.getItem('dsm-mode'); if (m === 'pass' || m === 'amb') { mode = m; $('mode-' + m).checked = true; } } catch (e) {}
 const remember = () => { try { const v = {}; for (const id of KEEP) { const el = $(id); v[id] = el.type === 'checkbox' ? el.checked : el.value; } localStorage.setItem('dsm', JSON.stringify(v)); } catch (e) {} };
-const snrLabel = () => { for (const id of ['g-snr', 'q-snr']) sv($(id + '-v'), +$(id).value > 40 ? t('snr_none') : $(id).value + ' dB'); };
+const snrLabel = () => { for (const id of ['g-snr', 'q-snr', 'y-snr']) sv($(id + '-v'), +$(id).value > 40 ? t('snr_none') : $(id).value + ' dB'); };
 const cLabel = () => sv($('s-c'), t('c_val', S().c.toFixed(1)));
 
 // ---------- audio out (monitor of the test signal / file) ----------
@@ -1407,8 +1929,10 @@ function play(buf) {
 
 // ---------- engine and sources ----------
 function newEngine(fs) {
-  const s = S(); FS = fs; E = new DP.Tracker(fs, { K: s.K, fc: s.fc, Wv: s.W, fmax: 8000 });
+  const s = S(); FS = fs;
   watch = new DP.PassWatch(); passes = []; nextCheck = 0; cal = null; calRun = null; calLost = false; refD = null; zeroD = 0; zeroTruth = 0; truthCache = new Map(); seen = -1;
+  if (mode === 'amb') { E = null; SE = new DP.Siren(fs); SW = new DP.SirenWatch(); autoCal = false; ambTable(); say($('amsg'), null); return; }
+  SE = null; SW = null; E = new DP.Tracker(fs, { K: s.K, fc: s.fc, Wv: s.W, fmax: 8000 });
   if (s.f0) E.setFollow(s.f0, true);   // a reference entered as a number: speed and distance start as soon as the sound is caught
   autoCal = src === 'gen' && mode === 'ref' && !s.f0; passTable(); calMsg();
 }
@@ -1423,7 +1947,12 @@ function tick() {
     if (src === 'file' && filePos >= fileBuf.length) { stop(); setStat('st_file_end'); return; }
   }
 }
-function feed(buf) { if (!E) return; E.push(buf); after(); }
+function feed(buf) { if (SE) { SE.push(buf); afterAmb(); return; } if (!E) return; E.push(buf); after(); }
+// ambulance mode: look for a completed pass twice a second
+function afterAmb() {
+  if (SE.t < nextCheck) return; nextCheck = SE.t + 0.5;
+  const r = SW.check(SE, S().c); if (r) { ambTable(); ambMsg(r.pass); }
+}
 // work that follows the engine: calibration windows and pass detection
 function after() {
   const s = S();
@@ -1441,7 +1970,7 @@ function doCal(a, b) {
   calMsg(r ? null : 'cal_ng');
 }
 function feedStart() { t0 = performance.now(); produced = 0; nextPlay = 0; timer = setInterval(tick, 20); }
-function newGen() { gen = mode === 'ref' ? new DP.MoveGen(48000, G()) : new DP.PassGen(48000, G()); }
+function newGen() { gen = mode === 'ref' ? new DP.MoveGen(48000, G()) : mode === 'pass' ? new DP.PassGen(48000, G()) : new DP.SirenGen(48000, G()); }
 async function start() {
   stop(true);
   if (src === 'gen') { newGen(); newEngine(48000); if ($('g-mon').checked) audio(); feedStart(); setStat('st_gen'); }
@@ -1535,16 +2064,17 @@ $('s-f0').addEventListener('change', () => {
   if (E) { cal = null; calRun = null; calLost = false; refD = null; zeroD = 0; zeroTruth = 0; E.setFollow(f0, true); }
   calMsg(); draw(true);
 });
-for (const id of ['g-mo', 'g-f', 'g-nh', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-per', 'q-gr']) $(id).addEventListener('change', () => { remember(); restartGen(); });
-for (const id of ['g-snr', 'q-snr']) { $(id).addEventListener('input', snrLabel); $(id).addEventListener('change', () => { remember(); restartGen(); }); }
+for (const id of ['g-mo', 'g-f', 'g-nh', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-per', 'q-gr', 'y-v', 'y-d', 'y-a', 'y-vary', 'y-per', 'y-wail', 'y-gr']) $(id).addEventListener('change', () => { remember(); restartGen(); });
+for (const id of ['g-snr', 'q-snr', 'y-snr']) { $(id).addEventListener('input', snrLabel); $(id).addEventListener('change', () => { remember(); restartGen(); }); }
 $('g-mon').addEventListener('change', () => { if ($('g-mon').checked) audio(); });
 $('f-mon').addEventListener('change', () => { if ($('f-mon').checked) audio(); });
 function setMode(m) {
-  mode = m; try { localStorage.setItem('dsm-mode', m); } catch (e) {}
-  $('read-ref').classList.toggle('hide', m !== 'ref'); $('read-pass').classList.toggle('hide', m !== 'pass');
-  $('g-ref').classList.toggle('hide', m !== 'ref'); $('g-pass').classList.toggle('hide', m !== 'pass');
-  $('sub-ref').classList.toggle('hide', m !== 'ref'); $('sub-pass').classList.toggle('hide', m !== 'pass');
-  heads(); if (src === 'gen' && running) start(); else draw(true);
+  const was = mode; mode = m; try { localStorage.setItem('dsm-mode', m); } catch (e) {}
+  for (const k of ['ref', 'pass', 'amb']) for (const p of ['read-', 'g-', 'sub-']) $(p + k).classList.toggle('hide', m !== k);
+  document.body.classList.toggle('amb', m === 'amb'); say($('mode-hint'), 'hint_' + m);
+  heads();
+  if (src === 'gen' && running) start();
+  else { if (running && (was === 'amb') !== (m === 'amb')) newEngine(FS); draw(true); }   // the microphone or file keeps going
 }
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => setMode(r.value)));
 
@@ -1632,9 +2162,45 @@ function readPass() {
   const fa = P.mover === 'obs' ? P.F * (1 + P.v / s.c) : P.F * s.c / (s.c - P.v), fr = P.mover === 'obs' ? P.F * (1 - P.v / s.c) : P.F * s.c / (s.c + P.v);
   sv($('p-fa'), fa.toFixed(2) + ' Hz'); sv($('p-fr'), fr.toFixed(2) + ' Hz');
 }
+const toneName = st => st.tone === 0 ? t('pee', st.f.toFixed(1)) : st.tone === 1 ? t('poh', st.f.toFixed(1)) : t('tone_f', st.f.toFixed(1));
+const fmtK = x => x < 0.01 ? x.toFixed(3) : x.toFixed(2);
+function readAmb() {
+  const s = S(), st = SE ? SE.state() : { kind: null };
+  sv($('a-c'), s.c.toFixed(1) + ' m/s');
+  sv($('a-now'), st.kind === 'pp' ? toneName(st) : st.kind === 'woo' ? t('woo_s') : '-');
+  const F = SW ? SW.found : [], P = F[F.length - 1];
+  if (!P) { sv($('av'), '--'); sv($('mini').firstChild, '--'); sv($('mini').lastChild, 'km/h'); sv($('a-when'), '');
+    say($('as'), !running ? null : st.kind === 'woo' ? 'amb_woo' : st.kind === 'pp' ? 'amb_listen' : 'amb_wait');
+    for (const id of ['a-d', 'a-a', 'a-fh', 'a-fl']) sv($(id), '-'); return; }
+  const kmh = P.v * 3.6, sk = Math.max(0.001, P.sv * 3.6), d = Math.max(1, Math.min(2, dec(sk)));
+  sv($('av'), kmh.toFixed(d)); sv($('mini').firstChild, kmh.toFixed(1)); sv($('mini').lastChild, 'km/h');
+  sv($('as'), t('pass_pm', fmtK(sk), P.v.toFixed(d + 1)));
+  sv($('a-when'), t('pass_when', P.n0, Math.max(0, (SE ? SE.t : P.tc) - P.tc).toFixed(0)));
+  sv($('a-d'), P.d.toFixed(P.d < 10 ? 2 : 1) + ' m');
+  sv($('a-a'), P.acc ? t(P.a < 0 ? 'acc_dn' : 'acc_up', sgn(P.a, 2)) : t('acc_none'));
+  sv($('a-fh'), P.F[0].toFixed(2) + ' Hz'); sv($('a-fl'), P.F[1].toFixed(2) + ' Hz');
+}
+function ambMsg(P) {
+  const pc = (x, r) => sgn(Math.round((x / r - 1) * 1000) / 10, 1) + '%';
+  say($('amsg'), 'amb_tones', P.F[0].toFixed(1), P.F[1].toFixed(1), pc(P.F[0], 960), pc(P.F[1], 770));
+}
+function ambTable() {
+  const tb = $('at').tBodies[0], F = SW ? SW.found : [], rows = F.slice(-20).reverse(), now = SE ? SE.t : 0;
+  tb.innerHTML = rows.map((p, i) => `<tr class="${i ? '' : 'new'}"><td>${p.n0}</td><td>${t('ago', Math.max(0, now - p.tc).toFixed(0))}</td><td>${(p.v * 3.6).toFixed(2)}</td><td>${fmtK(p.sv * 3.6)}</td><td>${p.d.toFixed(p.d < 10 ? 2 : 1)}</td><td>${p.acc ? sgn(p.a, 2) : '—'}</td><td>${p.F[0].toFixed(1)}</td><td>${p.F[1].toFixed(1)}</td></tr>`).join('');
+  say($('at-cap'), F.length ? 'at_cap' : 'amb_hint');
+}
 function readTruth() {
   if (src !== 'gen' || !gen) return;
   const s = S();
+  if (mode === 'amb') {
+    if (!(gen instanceof DP.SirenGen)) return;
+    const F = SW ? SW.found : [], P = F[F.length - 1], tr = gen.truth(P ? P.tc : SE ? SE.t : 0);
+    say($('tv-l'), 'truth_amb', (tr.a ? sgn(tr.a, 1) + ' m/s²・' : '') + tr.fh.toFixed(1) + ' / ' + tr.fl.toFixed(1) + ' Hz');
+    sv($('tv'), t('tr_pass', (tr.v * 3.6).toFixed(2), tr.d.toFixed(2)));
+    if (P) { const e = (P.v - tr.v) * 3.6; sv($('te'), t('err', sgn(e, 3) + ' km/h')); sc($('te'), Math.abs(e) < 3 * P.sv * 3.6 + 0.05 ? 'good' : 'bad'); } else sv($('te'), '');
+    return;
+  }
+  if (mode === 'ref' && !(gen instanceof DP.MoveGen) || mode === 'pass' && !(gen instanceof DP.PassGen)) return;
   if (mode === 'ref') {
     say($('tv-l'), 'truth_ref');
     const L = lastTrace(); if (!L) { sv($('tv'), '--'); sv($('te'), ''); return; }
@@ -1682,9 +2248,39 @@ function rangeOf(vals, minSpan, inc0) {
 }
 function tracePts(fn) { const out = []; if (!E || !E.tn) return out; const N = Math.min(E.tn, E.tcap), tE = E.tT[(E.tn - 1) % E.tcap];
   for (let i = E.tn - N; i < E.tn; i++) { const j = i % E.tcap; if (E.tT[j] < tE - SPAN) continue; const p = fn(j); if (p) out.push(p); } return out; }
+function drawAmb(c, W, H, C, s) {
+  if (!SE || SE.nf < 2) { empty(c, W, H, C, t(running ? 'run' : 'idle')); sv($('main-v'), ''); return; }
+  const tE = SE.t, fr = SE.frames(SPAN), tone = new Map();
+  for (const b of DP.sirenTones(SE.bursts.filter(b => b.t1 > tE - SPAN - 3 && b.nm > 0))) tone.set(b.id, b.tone);
+  const M = SE.recent(SPAN), fits = SW.found.filter(p => p.t1 > tE - SPAN), curve = (p, g, tt) => p.F[g] * DP.sirenG(tt, p.P, p.c || s.c, 0);
+  const vals = M.map(m => m.f); for (const p of fits) for (const g of [0, 1]) vals.push(curve(p, g, p.t0), curve(p, g, p.t1));
+  if (!vals.length) for (const q of fr) if (q.f) vals.push(q.f);
+  const st = SE.state(); sv($('main-v'), st.kind === 'pp' ? t('f_amb', toneName(st)) : st.kind === 'woo' ? t('f_amb', t('woo_s')) : '');
+  if (!vals.length) { empty(c, W, H, C, t('amb_wait')); return; }
+  const [lo, hi] = rangeOf(vals, 60, false), F = frame(c, W, H, C, lo, hi, t('ax_f'), false, tE), sp = hi - lo;
+  c.save(); c.beginPath(); c.rect(F.ml, F.mt, F.pw, F.ph); c.clip();
+  // pitch of every frame (thin), broken at gaps and jumps
+  c.strokeStyle = C.mut; c.lineWidth = 1; c.beginPath(); let pen = false, pf = 0;
+  for (const q of fr) { if (!q.f || q.f < lo - sp || q.f > hi + sp) { pen = false; continue; }
+    const x = F.X(q.t), y = F.Y(q.f); if (pen && Math.abs(Math.log(q.f / pf)) < 0.05) c.lineTo(x, y); else c.moveTo(x, y); pen = true; pf = q.f; }
+  c.stroke();
+  // precise values per note: pee filled, poh open, unassigned grey
+  for (const m of M) { const g = tone.get(m.b); c.beginPath(); c.arc(F.X(m.t), F.Y(m.f), 2.4, 0, 2 * Math.PI);
+    if (g === 0) { c.fillStyle = C.ink; c.fill(); } else if (g === 1) { c.fillStyle = C.bg; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.3; c.stroke(); } else { c.fillStyle = C.mut; c.fill(); } }
+  for (const p of fits) {
+    c.strokeStyle = C.acc; c.lineWidth = 2.5;
+    for (const g of [0, 1]) { c.beginPath(); let first = true;
+      for (let tt = Math.max(p.t0, tE - SPAN); tt <= p.t1 + 1e-9; tt += 0.04) { const x = F.X(tt), y = F.Y(curve(p, g, tt)); if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); }
+      c.stroke(); }
+    const xc = F.X(p.tc); c.strokeStyle = C.ink; c.lineWidth = 1; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(xc, F.mt); c.lineTo(xc, F.mt + F.ph); c.stroke(); c.setLineDash([]);
+    c.fillStyle = C.ink; c.font = '600 13px "Instrument Sans","Noto Sans JP",sans-serif'; c.fillText((p.v * 3.6).toFixed(1) + ' km/h', Math.min(xc + 6, W - F.mr - 80), F.mt + 16); c.font = '13px "Instrument Sans","Noto Sans JP",sans-serif';
+  }
+  c.restore();
+}
 function drawMain() {
   const { c, W, H } = prep($('mc')), C = colors(), s = S();
   heads();
+  if (mode === 'amb') { drawAmb(c, W, H, C, s); return; }
   if (!E || !E.tn) { empty(c, W, H, C, t(running ? 'run' : 'idle')); sv($('main-v'), ''); return; }
   const tE = E.tT[(E.tn - 1) % E.tcap];
   const speedMode = mode === 'ref' && (cal || s.f0);
@@ -1753,10 +2349,10 @@ function passTable() {
   say($('pt-cap'), passes.length ? 'pt_cap' : 'pass_hint');
 }
 function heads() {
-  const s = S(), speed = mode === 'ref' && (cal || s.f0);
-  say($('main-h'), mode === 'pass' ? 'main_pass' : speed ? 'main_ref' : 'main_freq'); say($('main-sub'), 'main_sub');
-  say($('main-cap'), mode === 'pass' ? 'cap_pass' : speed ? 'cap_ref' : 'cap_freq');
-  say($('sub-h'), mode === 'pass' ? 'sub_pass' : 'sub_ref'); say($('sub-sub'), mode === 'pass' ? 'sub_pass_s' : 'sub_ref_s');
+  const s = S(), speed = mode === 'ref' && (cal || s.f0), A = mode === 'amb';
+  say($('main-h'), A ? 'main_amb' : mode === 'pass' ? 'main_pass' : speed ? 'main_ref' : 'main_freq'); say($('main-sub'), 'main_sub');
+  say($('main-cap'), A ? 'cap_amb' : mode === 'pass' ? 'cap_pass' : speed ? 'cap_ref' : 'cap_freq');
+  say($('sub-h'), A ? 'sub_amb' : mode === 'pass' ? 'sub_pass' : 'sub_ref'); say($('sub-sub'), A ? 'sub_amb_s' : mode === 'pass' ? 'sub_pass_s' : 'sub_ref_s');
   say($('sub-cap'), mode === 'ref' ? 'cap_dist' : null);
 }
 // pass-by buttons
@@ -1770,18 +2366,26 @@ $('p-now').addEventListener('click', () => {
   passTable(); say($('pmsg'), 'pass_manual'); draw(true);
 });
 $('p-clr').addEventListener('click', () => { watch.clear(); passes = []; passTable(); say($('pmsg'), null); draw(true); });
+// ambulance buttons
+$('a-go').addEventListener('click', () => {
+  const R = SE && SW ? SW.force(SE, S().c) : null;
+  if (!R) { say($('amsg'), 'amb_none'); return; }
+  R.c = S().c; ambTable(); say($('amsg'), 'amb_manual'); draw(true);
+});
+$('a-clr').addEventListener('click', () => { if (SW) SW.clear(SE ? SE.t : 0); ambTable(); say($('amsg'), null); draw(true); });
 
 // ---------- drawing loop: only what is on screen ----------
 const vis = new Set(), io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { vis.add(e.target.id); paint(e.target.id); } else vis.delete(e.target.id); } }, { rootMargin: '120px' });
 const paint = id => { if (id === 'mf') drawMain(); else if (id === 'sf') drawSub(); };
 let lastCalTick = 0;
 function draw(force) {
-  if (!force && (!E || E.ver === seen)) {
-    if (calRun && performance.now() - lastCalTick > 200) { lastCalTick = performance.now(); calMsg(); $('calbar').style.width = Math.min(100, Math.max(0, (E.t - calRun.t0) / (calRun.t1 - calRun.t0) * 100)).toFixed(1) + '%'; }
+  const ev = SE ? SE.nf : E ? E.ver : null;
+  if (!force && (ev === null || ev === seen)) {
+    if (E && calRun && performance.now() - lastCalTick > 200) { lastCalTick = performance.now(); calMsg(); $('calbar').style.width = Math.min(100, Math.max(0, (E.t - calRun.t0) / (calRun.t1 - calRun.t0) * 100)).toFixed(1) + '%'; }
     return;
   }
-  if (E) seen = E.ver;
-  if (mode === 'ref') readRef(); else readPass();
+  if (ev !== null) seen = ev;
+  if (mode === 'ref') readRef(); else if (mode === 'pass') readPass(); else readAmb();
   readTruth();
   $('calbar').style.width = calRun && E ? Math.min(100, Math.max(0, (E.t - calRun.t0) / (calRun.t1 - calRun.t0) * 100)).toFixed(1) + '%' : '0%';
   if (calRun) calMsg();
@@ -1791,7 +2395,7 @@ const loop = () => { requestAnimationFrame(loop); draw(false); };
 const ro = new ResizeObserver(es => { for (const e of es) if (vis.has(e.target.id)) paint(e.target.id); }); for (const id of ['mf', 'sf']) { ro.observe($(id)); io.observe($(id)); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(true));
 new MutationObserver(() => draw(true)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-setInterval(() => { if (mode === 'pass' && passes.length) { passTable(); } }, 1000);
+setInterval(() => { if (mode === 'pass' && passes.length) passTable(); if (mode === 'amb' && SW && SW.found.length) ambTable(); }, 1000);
 
 // ---------- tone out ----------
 let tone = null;
@@ -1849,8 +2453,9 @@ function applyLang() {
   for (const a of document.querySelectorAll('a[href^="https://benesuta.github.io/Tuner-v2/how.html"]')) a.href = 'https://benesuta.github.io/Tuner-v2/how.html#' + LG;
   $('s-f0').placeholder = t('f0_ph');
   for (const el of SAID) if (el._say) sv(el, t(el._say[0], ...el._say[1]));
-  setGo(); srcHead(); snrLabel(); cLabel(); heads(); calMsg(); listMics(); passTable(); benchTable(benchRows); toneVol();
+  setGo(); srcHead(); snrLabel(); cLabel(); heads(); calMsg(); listMics(); passTable(); ambTable(); benchTable(benchRows); toneVol();
   sv($('o-go'), t(tone ? 'tone_stop' : 'tone_go')); sv($('bt-go'), t('bt_go')); sv($('zero'), t('zero')); sv($('p-now'), t('pass_now')); sv($('p-clr'), t('pass_clear'));
+  sv($('a-go'), t('pass_now')); sv($('a-clr'), t('pass_clear'));
   dirNow = '#'; draw(true);
 }
 $('lang').addEventListener('click', () => {
@@ -1864,7 +2469,7 @@ $('lang').addEventListener('click', () => {
 say($('file-msg'), 'file_hint'); say($('bt-msg'), 'bt_info'); setStat('st_ready');
 setMode(mode); applyLang();
 $('truth').classList.toggle('hide', src !== 'gen');
-window.dsEngine = () => E; window.dsState = () => ({ mode, src, running, cal, passes, calRun });
+window.dsEngine = () => E; window.dsSiren = () => SE; window.dsState = () => ({ mode, src, running, cal, passes, calRun, amb: SW ? SW.found : [] });
 start();
 loop();
 })();

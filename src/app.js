@@ -55,9 +55,11 @@ const TX = {
     need_cal: '止まった状態で「静止して基準を測る」を押してください', need_lock: '音を捉えると基準を測れます',
     cal_btn: '静止して基準を測る', cal_again: 'もう一度基準を測る', cal_run: s => `止まったまま測っています… あと ${s} 秒`, cal_auto: '最初の静止区間で自動的に基準を測ります',
     cal_ok: (f, n) => `基準：${f} Hz（倍音 ${n} 本で測定）`, cal_ng: '基準を測れませんでした。音が安定しているか確かめて、もう一度押してください',
-    cal_lost: '音が途切れたので、距離はここで区切りました。速さは基準の周波数から続けて出します',
+    cal_lost: '音が途切れた間の動きは、前後の速さから推定して距離に足しています',
+    f0_miss: f => `入力した基準が、聞こえている音（いま ${f} Hz）と合いません`,
+    f0_miss_s: '入力した基準の周波数が音と合いません',
     cal_moved: v => `基準を測っている間に動いていたようです（速さが ${v} cm/s ほど変化）。止まった状態でもう一度測ってください`,
-    cal_manual: f => `入力した基準 ${f} Hz を使っています（距離は出しません）`, zero: '距離を 0 に',
+    cal_manual: f => `入力した基準 ${f} Hz を使っています。時計のずれの分、距離は少しずつずれます`, zero: '距離を 0 に',
     approach: '近づいている', recede: '遠ざかっている', still: '止まっている',
     pm_val: (s, k) => `± ${s}（1σ） ・ ${k}`, sec: ' 秒',
     pass_wait: '通過を待っています', pass_when: (n, s) => `（${n} 回目・${s} 秒前）`, pass_pm: (s, m) => `± ${s} km/h（1σ） ・ ${m} m/s`,
@@ -67,7 +69,7 @@ const TX = {
     cap_ref: '朱色の線が測った速さ（帯は ±1σ）、点線はテスト信号の真の値です。近づく向きが＋です。',
     cap_freq: '基準を測る前なので、届いた音の周波数を表示しています。基準を測ると速さに変わります。',
     cap_pass: '細い線が届いた音の周波数、朱色の線は通過ごとに当てはめたドップラーのカーブです。縦の点線が最接近の時刻。',
-    sub_ref: '動いた距離', sub_ref_s: '位相から（基準を測った時点が 0）', sub_pass: '通過の記録', sub_pass_s: '自動で検出した通過',
+    sub_ref: '動いた距離', sub_ref_s: '位相から（基準が決まった時点が 0）', sub_pass: '通過の記録', sub_pass_s: '自動で検出した通過',
     cap_dist: '朱色の線が位相から求めた距離（近づいた向きが＋）、点線はテスト信号の真の値です。',
     pt_cap: '左端の朱色の印は最新の通過です。',
     v_main: (v, s) => `最新：${v} ± ${s}`, f_main: f => `いま：${f} Hz`,
@@ -92,9 +94,11 @@ const TX = {
     need_cal: 'Keep still and press "Measure the reference at rest"', need_lock: 'The reference can be measured once a sound is caught',
     cal_btn: 'Measure the reference at rest', cal_again: 'Measure the reference again', cal_run: s => `Measuring at rest… ${s} s to go`, cal_auto: 'The reference is taken automatically from the first still part',
     cal_ok: (f, n) => `Reference: ${f} Hz (from ${n} harmonics)`, cal_ng: 'Could not measure the reference. Check that the sound is steady and press again',
-    cal_lost: 'The sound broke off, so the distance restarts here. The speed continues from the reference frequency',
+    cal_lost: 'The sound broke off; the movement meanwhile is estimated from the speeds before and after',
+    f0_miss: f => `The reference you entered does not match the sound heard (now ${f} Hz)`,
+    f0_miss_s: 'The reference frequency you entered does not match the sound',
     cal_moved: v => `Something seems to have moved while the reference was measured (its speed changed by about ${v} cm/s). Measure again while still`,
-    cal_manual: f => `Using the reference you entered, ${f} Hz (no distance)`, zero: 'Set distance to 0',
+    cal_manual: f => `Using the reference you entered, ${f} Hz. The distance slowly drifts by the clocks' difference`, zero: 'Set distance to 0',
     approach: 'Approaching', recede: 'Receding', still: 'Still',
     pm_val: (s, k) => `± ${s} (1σ) · ${k}`, sec: ' s',
     pass_wait: 'Waiting for something to pass', pass_when: (n, s) => ` (#${n}, ${s} s ago)`, pass_pm: (s, m) => `± ${s} km/h (1σ) · ${m} m/s`,
@@ -104,7 +108,7 @@ const TX = {
     cap_ref: 'Vermilion: the measured speed (band: ±1σ). Dotted: the true value of the test signal. Approaching is +.',
     cap_freq: 'No reference yet, so the received frequency is shown. Once the reference is measured, this becomes speed.',
     cap_pass: 'Thin line: the received frequency. Vermilion: the Doppler curve fitted to each pass. Dotted vertical line: the moment of closest approach.',
-    sub_ref: 'Distance moved', sub_ref_s: 'from the phase (0 at the reference)', sub_pass: 'Passes', sub_pass_s: 'found automatically',
+    sub_ref: 'Distance moved', sub_ref_s: 'from the phase (0 when the reference was set)', sub_pass: 'Passes', sub_pass_s: 'found automatically',
     cap_dist: 'Vermilion: the distance from the phase (toward is +). Dotted: the true value of the test signal.',
     pt_cap: 'The vermilion mark on the left is the newest pass.',
     v_main: (v, s) => `Latest: ${v} ± ${s}`, f_main: f => `Now: ${f} Hz`,
@@ -133,7 +137,7 @@ const BENCH0 = /*BENCH*/null;
 // ---------- state ----------
 let E = null, FS = 48000, src = 'gen', mode = 'ref', running = false, gen = null, fileBuf = null, filePos = 0, timer = null;
 let actx = null, nextPlay = 0, t0 = 0, produced = 0, mic = null, seen = -1;
-let cal = null, calRun = null, autoCal = false, zeroD = 0, zeroTruth = 0, calLost = false, calSeg = 0;
+let cal = null, calRun = null, autoCal = false, zeroD = 0, zeroTruth = 0, calLost = false, refD = null;
 let watch = new DP.PassWatch(), passes = [], nextCheck = 0, truthCache = new Map();
 
 // ---------- settings ----------
@@ -166,8 +170,9 @@ function play(buf) {
 // ---------- engine and sources ----------
 function newEngine(fs) {
   const s = S(); FS = fs; E = new DP.Tracker(fs, { K: s.K, fc: s.fc, Wv: s.W, fmax: 8000 });
-  watch = new DP.PassWatch(); passes = []; nextCheck = 0; cal = null; calRun = null; calLost = false; zeroD = 0; zeroTruth = 0; truthCache = new Map(); seen = -1;
-  autoCal = src === 'gen' && mode === 'ref'; passTable(); calMsg();
+  watch = new DP.PassWatch(); passes = []; nextCheck = 0; cal = null; calRun = null; calLost = false; refD = null; zeroD = 0; zeroTruth = 0; truthCache = new Map(); seen = -1;
+  if (s.f0) E.setFollow(s.f0, true);   // a reference entered as a number: speed and distance start as soon as the sound is caught
+  autoCal = src === 'gen' && mode === 'ref' && !s.f0; passTable(); calMsg();
 }
 function tick() {
   const want = Math.floor((performance.now() - t0) / 1000 * FS); let need = want - produced;
@@ -186,12 +191,15 @@ function after() {
   const s = S();
   if (autoCal && !cal && !calRun && E.t >= 2.9) { autoCal = false; doCal(0.9, 2.85); }
   if (calRun && E.t >= calRun.t1 + 0.1) { const r = calRun; calRun = null; doCal(r.t0, r.t1); }
-  if (cal && E.calib == null && !calLost) { calLost = true; calMsg(); }
+  const C = E.calib; if (refD === null && C) refD = C.seg2;
+  const broken = refD !== null && (!C || C.seg2 !== refD), miss = !!(s.f0 && E.followMiss);
+  if (broken !== calLost || miss !== !!E._miss) { calLost = broken; E._miss = miss; calMsg(); }
   if (mode === 'pass' && E.t >= nextCheck) { nextCheck = E.t + 0.5; const r = watch.check(E, s.c, s.mover); if (r) { if (r.isNew) passes.push(r.pass); passTable(); } }
 }
 function doCal(a, b) {
   const r = E.calibrate(a, b);
-  if (r) { cal = { F: r.F, n: r.n, seg: r.seg, t: b, moved: r.dr * S().c }; calLost = false; zeroD = 0; zeroTruth = gen && gen.truth ? truthAt(b).x : 0; truthCache = new Map(); }
+  if (r) { cal = { F: r.F, n: r.n, seg: r.seg, t: b, moved: r.dr * S().c }; calLost = false; refD = r.seg2; zeroD = 0; zeroTruth = gen && gen.truth ? truthAt(b).x : 0; truthCache = new Map();
+    E.setFollow(r.F, false); }   // after a break, the tracker re-anchors with this rest frequency and the distance carries on
   calMsg(r ? null : 'cal_ng');
 }
 function feedStart() { t0 = performance.now(); produced = 0; nextPlay = 0; timer = setInterval(tick, 20); }
@@ -282,7 +290,13 @@ $('s-temp').addEventListener('change', () => { remember(); cLabel(); restartGen(
 $('s-mv').addEventListener('change', () => { remember(); restartGen(); draw(true); });
 $('s-W').addEventListener('change', () => { remember(); if (E) E.set({ Wv: S().W }); draw(true); });
 for (const id of ['s-K', 's-fc']) $(id).addEventListener('change', () => { remember(); if (E) { E.set({ K: S().K, fc: S().fc }); cal = null; calMsg(); } draw(true); });
-for (const id of ['s-calT', 's-f0']) $(id).addEventListener('change', () => { remember(); calMsg(); draw(true); });
+$('s-calT').addEventListener('change', () => { remember(); calMsg(); draw(true); });
+$('s-f0').addEventListener('change', () => {
+  remember(); const f0 = S().f0;
+  if (src === 'gen' && running) { start(); return; }
+  if (E) { cal = null; calRun = null; calLost = false; refD = null; zeroD = 0; zeroTruth = 0; E.setFollow(f0, true); }
+  calMsg(); draw(true);
+});
 for (const id of ['g-mo', 'g-f', 'g-nh', 'g-ppm', 'q-v', 'q-d', 'q-f', 'q-nh', 'q-per', 'q-gr']) $(id).addEventListener('change', () => { remember(); restartGen(); });
 for (const id of ['g-snr', 'q-snr']) { $(id).addEventListener('input', snrLabel); $(id).addEventListener('change', () => { remember(); restartGen(); }); }
 $('g-mon').addEventListener('change', () => { if ($('g-mon').checked) audio(); });
@@ -306,8 +320,9 @@ function calMsg(k) {
   const el = $('calmsg'), s = S();
   sv($('cal'), t(cal ? 'cal_again' : 'cal_btn'));
   if (k) { say(el, k); return; }
+  $('cal').disabled = !!s.f0;   // with a number entered, the reference is that number
   if (calRun) { say(el, 'cal_run', Math.max(0, calRun.t1 - (E ? E.t : 0)).toFixed(1)); return; }
-  if (s.f0 && !cal) { say(el, 'cal_manual', s.f0.toFixed(3)); return; }
+  if (s.f0) { if (E && E.followMiss) say(el, 'f0_miss', (E.F * E.rNow).toFixed(2)); else say(el, calLost ? 'cal_lost' : 'cal_manual', s.f0.toFixed(3)); return; }
   if (cal && calLost) { say(el, 'cal_lost'); return; }
   if (cal && cal.moved > 0.02) { say(el, 'cal_moved', (cal.moved * 100).toFixed(0)); return; }
   if (cal) { say(el, 'cal_ok', cal.F.toFixed(4), cal.n); return; }
@@ -322,7 +337,10 @@ const lastD = () => { if (!E || !E.om) return null; const j = (E.om - 1) % E.oca
 function speedOf(j, s) {
   if (E.tCc[j] > 0) { const r = E.tRc[j]; return { v: DP.vFromRatio(r, s.c, s.mover), sv: DP.dvdr(r, s.c, s.mover) * E.tSRc[j], cal: true }; }
   const f0 = s.f0 || (cal ? cal.F : 0); if (!f0) return null;
-  const r = E.tF[j] * E.tR[j] / f0; return { v: DP.vFromRatio(r, s.c, s.mover), sv: DP.dvdr(r, s.c, s.mover) * E.tF[j] * E.tSR[j] / f0, cal: false };
+  // the tracked fundamental may be a harmonic of f0 (weak fundamental); a sound that does not match f0 gives no speed
+  const q = E.tF[j] * E.tR[j] / f0; let M = 1; for (const m of [1, 2, 3, 4, 1 / 2, 1 / 3, 1 / 4]) if (Math.abs(Math.log(q / m)) < Math.abs(Math.log(q / M))) M = m;
+  if (Math.abs(q / M - 1) > 0.15) return null;
+  const r = q / M; return { v: DP.vFromRatio(r, s.c, s.mover), sv: DP.dvdr(r, s.c, s.mover) * E.tF[j] * E.tSR[j] / (f0 * M), cal: false };
 }
 function truthAt(t1) { // test signal: true speed over the same window and true approach distance
   const key = Math.round(t1 * 1000); let v = truthCache.get(key); if (v) return v;
@@ -354,12 +372,12 @@ function readRef() {
   sv($('k-f0'), f0 ? f0.toFixed(cal ? 4 : 3) + ' Hz' : '-');
   sv($('k-df'), f0 ? sgn((f / f0 - 1) * 1e6, 2) + ' ppm' : '-');
   const V = speedOf(L.j, s);
-  if (!V) { sv($('vv'), '--'); sv($('mini').firstChild, '--'); say($('vs'), 'need_cal'); setDir(''); sv($('k-x'), '-'); return; }
+  if (!V) { sv($('vv'), '--'); sv($('mini').firstChild, '--'); say($('vs'), s.f0 ? 'f0_miss_s' : 'need_cal'); setDir(''); sv($('k-x'), '-'); return; }
   const d = Math.max(1, Math.min(4, dec(V.sv)));
   sv($('vv'), sgn(V.v, d)); sv($('vu'), 'm/s'); sv($('mini').firstChild, sgn(V.v, Math.min(3, d))); sv($('mini').lastChild, 'm/s');
   sv($('vs'), t('pm_val', V.sv.toFixed(d), sgn(V.v * 3.6, Math.max(1, d - 1)) + ' km/h'));
   setDir(Math.abs(V.v) < Math.max(2.5 * V.sv, 0.001) ? 'still' : V.v > 0 ? 'approach' : 'recede');
-  const D = lastD(); sv($('k-x'), D && !s.f0 ? fmtX(s.c * (D.D - zeroD)) : '-');
+  const D = lastD(); sv($('k-x'), D ? fmtX(s.c * (D.D - zeroD)) : '-');
 }
 function readPass() {
   const s = S(), L = lastTrace();
@@ -477,11 +495,10 @@ function drawSub() {
   if (mode !== 'ref') return;
   const { c, W, H } = prep($('sc')), C = colors(), s = S();
   if (!E || !E.om) { empty(c, W, H, C, t(running ? 'run' : 'idle')); return; }
-  if (s.f0 && !cal) { empty(c, W, H, C, t('cal_manual', s.f0.toFixed(3))); return; }
   const tE = E.oT[(E.om - 1) % E.ocap], P = [];
   const lo = Math.max(0, E.om - E.ocap), step = Math.max(1, Math.round(E.Fd * SPAN / 600));
   for (let i = lo; i < E.om; i += 1) { const j = i % E.ocap; if (E.oT[j] < tE - SPAN || !E.oDC[j]) continue; if ((i % step) && i !== E.om - 1) continue; P.push({ t: E.oT[j], x: s.c * (E.oD[j] - zeroD), k: E.oDC[j] }); }
-  if (!P.length) { empty(c, W, H, C, t(cal ? 'run' : 'need_cal')); return; }
+  if (!P.length) { empty(c, W, H, C, t(cal || s.f0 ? 'run' : 'need_cal')); return; }
   const tru = src === 'gen' && gen ? P.map(p => ({ t: p.t, x: truthAt(p.t).x - zeroTruth })) : [];
   const [lo2, hi2] = rangeOf(P.map(p => p.x).concat(tru.map(q => q.x)), 0.01, true);
   const unit = Math.max(Math.abs(lo2), Math.abs(hi2)) < 1 ? 1000 : 1;

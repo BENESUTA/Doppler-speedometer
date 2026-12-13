@@ -25,6 +25,10 @@ A browser tool that measures how fast a sound source or the microphone moves, an
 
 If something moves while the reference is measured, a warning appears; measure again.
 
+If you know the source frequency exactly, enter it under "Reference frequency" in the measurement settings: speed and distance then start as soon as the sound is caught, without a still period. The clock difference between the device and the source (typically ±20 ppm) becomes error, though, and the distance drifts by about 7 mm per second.
+
+If the sound breaks off, measuring resumes with the same reference and the distance carries on; the movement during the break is estimated from the speeds just before and after it.
+
 ### Pass-by
 
 1. Choose "Pass-by" and press Start.

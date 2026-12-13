@@ -127,6 +127,8 @@ class Tracker {
     this.tRc = new Float64Array(tc); this.tSRc = new Float64Array(tc); this.tDc = new Float64Array(tc); this.tCc = new Int32Array(tc);
     this.tn = 0;
     this.segN = 0; this.ver = 0; this.acc = 0;
+    this.dsegN = 0; this.follow = null; this.followMiss = 0; this.lastD = 0;   // distance stretches; known rest frequency
+    this.lastDt = 0; this.lastDid = 0; this.bridged = null;                    // end of the last stretch; last bridged break
     this.reset();
   }
   reset() {
@@ -340,6 +342,7 @@ class Tracker {
     this.lastSeg = this.seg; this.lastGood = nEnd;
     for (const ch of A) { ch.hm.push(this.om - 1); ch.he.push(ch.tj - ch.off); if (ch.hm.length > 1400) { ch.hm.splice(0, 150); ch.he.splice(0, 150); } }
     this.nT = T.length;
+    if (this.follow && (!this.calib || this.calib.seg !== this.seg)) this.calibrateTo(this.follow, this.lastD, true);
     if (this.calib && this.calib.seg === this.seg) this.calOut(A, tRep);
     this.loop(tRep, (nEnd + 1) / fs);
     if (tRep - this.refAt > 0.25) { this.refAt = tRep; this.refine(A); }
@@ -463,10 +466,38 @@ class Tracker {
       if (X.length > 12) { const q = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0]; for (let i = 0; i < X.length; i++) { const b = [1, X[i], X[i] * X[i]]; for (let p = 0; p < 3; p++) { v[p] += b[p] * Y[i]; for (let o = 0; o < 3; o++) q[p][o] += b[p] * b[o]; } }
         const dq = det3(q); if (Math.abs(dq) > 0) dr = Math.abs(2 * det3([[q[0][0], q[0][1], v[0]], [q[1][0], q[1][1], v[1]], [q[2][0], q[2][1], v[2]]]) / dq) * (t1 - t0); } }
     if (!n) { this.calib = null; return null; }
-    this.calib = { seg, tref: t1, t0, n, F: an.mu / an.k * an.cal.r, k: an.k, seg2: 0, dr };
-    this.lastD = 0; this.ver++;
+    this.calib = { seg, tref: t1, t0, n, F: an.mu / an.k * an.cal.r, k: an.k, seg2: ++this.dsegN, dr };
+    this.lastD = 0; this.lastDid = 0; this.bridged = null; this.ver++;
     return this.calib;
   }
+  // Reference from a known rest frequency f0 (the fundamental, Hz): every partial k gets the rest rate k*f0/mu,
+  // so speed and distance start at once without a still period (the clocks' difference is then not removed).
+  // D0 continues the distance from an earlier stretch. Returns null if the sound does not match f0.
+  calibrateTo(f0, D0, carry) {
+    if (!this.locked || !this.om || !this.chans || this.oSeg[(this.om - 1) % this.ocap] !== this.seg) return null;
+    const q = this.F * this.rNow / f0;   // which harmonic of f0 the tracked fundamental is (a weak fundamental can be skipped)
+    let M = 1; for (const m of [1, 2, 3, 4, 1 / 2, 1 / 3, 1 / 4]) if (Math.abs(Math.log(q / m)) < Math.abs(Math.log(q / M))) M = m;
+    if (Math.abs(q / M - 1) > 0.15) { this.followMiss = q; return null; }
+    this.followMiss = 0;
+    const Fr = M * f0, tref = this.oT[(this.om - 1) % this.ocap]; let n = 0;
+    // carrying the distance across a break: add the movement during it, from the speeds just before and just after
+    if (carry && this.lastDid) {
+      const gap = tref - this.lastDt, f = this.fit(this.lastDt - 0.25, this.lastDt, this.lastDid, 'D'), after = this.F * this.rNow / Fr;
+      const add = f && gap > 0 && gap <= 2 ? ((f.r - 1) + (after - 1)) / 2 * gap : 0;
+      D0 += add; this.bridged = { gap, add, ok: !!f && gap <= 2, at: tref };
+    }
+    for (const ch of this.chans) {
+      const r = ch.k * Fr / ch.mu; ch.ddev = null;
+      if (ch.alive && !ch.align) { ch.cal = { r, eref: ch.tj - ch.off, ep: ch.ep, o: D0 }; n++; }
+      else ch.cal = { r, eref: 0, ep: -1, o: D0 };   // not heard yet: lined up with the others when it joins
+    }
+    if (!n) { for (const ch of this.chans) ch.cal = null; return null; }
+    this.calib = { seg: this.seg, tref, t0: tref, n, F: f0, k: 1, seg2: ++this.dsegN, dr: 0, known: true, M };
+    this.lastD = D0; this.ver++;
+    return this.calib;
+  }
+  // f0 (Hz) or null. fresh: a new reference (distance restarts at 0) rather than the one a calibration just measured
+  setFollow(f0, fresh) { this.follow = f0 || null; this.followMiss = 0; if (fresh) { this.uncalibrate(); this.lastD = 0; this.lastDid = 0; this.bridged = null; } }
   uncalibrate() { this.calib = null; if (this.chans) for (const ch of this.chans) ch.cal = null; }
   calOut(A, tRep) { // D = tau_true - t relative to the calibration (approach distance = c * D), combined robustly
     const C = this.calib, L = [];
@@ -475,7 +506,7 @@ class Tracker {
     const wm = arr => { let a = 0, b = 0; for (const ch of arr) { a += ch.w; b += ch.w * ch.Dj; } return { a, b, m: b / a }; };
     const good = L.filter(ch => ch.cal.ep === ch.ep);
     if (!good.length) { // every calibrated partial restarted its phase: the distance cannot be carried across
-      for (const ch of L) { ch.cal.o += this.lastD - ch.Dj; ch.Dj = this.lastD; ch.cal.ep = ch.ep; ch.ddev = null; } C.seg2++;
+      for (const ch of L) { ch.cal.o += this.lastD - ch.Dj; ch.Dj = this.lastD; ch.cal.ep = ch.ep; ch.ddev = null; } C.seg2 = ++this.dsegN;
     } else { const G = wm(good); for (const ch of L) if (ch.cal.ep !== ch.ep) { ch.cal.o += G.m - ch.Dj; ch.Dj = G.m; ch.cal.ep = ch.ep; ch.ddev = null; } } // rejoin without a jump
     // robust mean, then whole-cycle slip repair in this domain (also covers partials that are not 'trusted')
     let W = wm(L), mu = W.m;
@@ -487,7 +518,7 @@ class Tracker {
         ch.ddev = dev; }
       if (fixed) { W = wm(L); mu = W.m; } }
     const j = (this.om - 1) % this.ocap;
-    this.oD[j] = mu; this.oDS[j] = Math.sqrt(1 / W.a); this.oDC[j] = C.seg2 + 1; this.lastD = mu;
+    this.oD[j] = mu; this.oDS[j] = Math.sqrt(1 / W.a); this.oDC[j] = C.seg2; this.lastD = mu; this.lastDt = tRep; this.lastDid = C.seg2;
   }
   settled() { return this.locked ? this.t - this.changedAt : 0; }
   last() { if (!this.om) return null; const j = (this.om - 1) % this.ocap; return { t: this.oT[j], tau: this.oTau[j], s: this.oS[j], seg: this.oSeg[j], n: this.oN[j] }; }

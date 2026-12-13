@@ -167,8 +167,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
       <div class="opt">
         <label for="s-f0">基準の周波数を数値で</label>
         <div class="ctl"><input id="s-f0" type="number" step="0.001" min="20" max="16000" placeholder="空欄：止まって測る"></div>
-        <p class="help" data-l="ja">音源の周波数が正確に分かっていて、止まった状態を用意できないとき（走ってくる音源など）に入力します。この端末の時計のずれ（ふつう ±20 ppm 程度、速さにして ±7 mm/s）がそのまま誤差になり、動いた距離は出しません。空欄のときは、止まった状態で測った基準を使います。</p>
-        <p class="help" data-l="en">If you know the source frequency exactly and cannot have it at rest (something already moving toward you), enter it. This device's clock error (typically ±20 ppm, ±7 mm/s in speed) then adds to the error, and no distance is shown. Leave it empty to use a reference measured at rest.</p>
+        <p class="help" data-l="ja">音源の周波数（基本の高さ）が正確に分かっているときに入力します。止まった状態で基準を測らなくても、音を捉えるとすぐに速さと動いた距離が出ます（走ってくる音源など）。ただし、この端末と音源の時計のずれ（ふつう ±20 ppm 程度）がそのまま誤差になり、速さで ±7 mm/s ほど、距離では 1 秒あたり 7 mm ほどずつずれていきます。入力している間は「静止して基準を測る」は使えません。空欄にすると、止まって測る方法に戻ります。</p>
+        <p class="help" data-l="en">Enter the source frequency (its fundamental) if you know it exactly. Speed and distance then appear as soon as the sound is caught, without a still period (for something already moving toward you, say). The clock difference between this device and the source (typically ±20 ppm) becomes error, though: about ±7 mm/s in speed, and a distance that drifts by about 7 mm per second. While a value is entered, "Measure the reference at rest" is off; empty the field to go back to measuring at rest.</p>
       </div>
       <div class="opt">
         <label for="s-K">使う倍音の上限</label>
@@ -189,7 +189,7 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
 
 <section class="wrap band fold" id="sub">
   <details class="sec figwrap" id="d-sub" open>
-    <summary><h2 id="sub-h" data-dyn>動いた距離</h2><span class="sub" id="sub-sub" data-dyn>位相から（基準を測った時点が 0）</span></summary>
+    <summary><h2 id="sub-h" data-dyn>動いた距離</h2><span class="sub" id="sub-sub" data-dyn>位相から（基準が決まった時点が 0）</span></summary>
     <div id="sub-ref">
       <div class="fig" id="sf" style="min-height:240px"><canvas id="sc" role="img" aria-label="動いた距離の推移"></canvas></div>
       <p class="cap" id="sub-cap" data-dyn></p>

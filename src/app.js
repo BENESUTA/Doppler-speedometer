@@ -91,6 +91,7 @@ const TX = {
     f0_ph: '空欄：止まって測る', passes: n => `${n} 回`, ago: s => `${s} 秒前`,
     bench: ['手でゆっくり往復 1 kHz・倍音4・SNR 30 dB', '歩いて往復 2 kHz 正弦波・SNR 20 dB・時計 +40 ppm', '走って往復 440 Hz・倍音12・SNR 10 dB', '大きく振る 300 Hz・倍音16・SNR 10 dB（マイクが動く）', '雑音が強い 600 Hz・倍音8・SNR −5 dB', 'すれ違い 54 km/h・5 m・400 Hz・SNR 20 dB', 'すれ違い 100 km/h・8 m・500 Hz・SNR 20 dB', 'すれ違い 自転車 14.4 km/h・2 m', 'すれ違い 54 km/h・地面の反射あり',
       '救急車 50 km/h・6 m・標準のサイレン・SNR 25 dB', '救急車 50 km/h・車ごとに大きく違うサイレン（±4%）・SNR 15 dB', '救急車 40 km/h で減速中（−1.5 m/s²）・ウー音あり', '救急車 80 km/h・12 m・地面の反射あり'],
+    misfit: n => `曲線とのずれが雑音の約 ${n} 倍あり、ゆっくりうねっています（地面や壁の反射など）。表示の ± は実際の誤差より小さいかもしれません。`,
     hint_ref: '止まった状態で基準を測ってから動かす', hint_pass: '通り過ぎる音のカーブから速さを出す', hint_amb: 'ピーポー音から走行速度を出す',
     amb_wait: 'サイレンを待っています', amb_listen: 'ピーポー音を聞いています', amb_woo: 'ウー音は使いません（ピーポー音で測ります）',
     pee: f => `ピー ${f} Hz`, poh: f => `ポー ${f} Hz`, tone_f: f => `${f} Hz`, woo_s: 'ウー（高さが変わり続ける音）',
@@ -142,6 +143,7 @@ const TX = {
     f0_ph: 'empty: measure at rest', passes: n => `${n}`, ago: s => `${s} s ago`,
     bench: ['Hand back and forth, 1 kHz, 4 harmonics, SNR 30 dB', 'Walk and back, 2 kHz sine, SNR 20 dB, clock +40 ppm', 'Run and back, 440 Hz, 12 harmonics, SNR 10 dB', 'Swing, 300 Hz, 16 harmonics, SNR 10 dB (microphone moves)', 'Heavy noise, 600 Hz, 8 harmonics, SNR −5 dB', 'Pass-by 54 km/h, 5 m, 400 Hz, SNR 20 dB', 'Pass-by 100 km/h, 8 m, 500 Hz, SNR 20 dB', 'Pass-by bicycle 14.4 km/h, 2 m', 'Pass-by 54 km/h with a ground reflection',
       'Ambulance 50 km/h, 6 m, standard siren, SNR 25 dB', 'Ambulance 50 km/h, sirens very different per vehicle (±4%), SNR 15 dB', 'Ambulance at 40 km/h slowing (−1.5 m/s²), with "woo"', 'Ambulance 80 km/h, 12 m, ground reflection'],
+    misfit: n => `The fitted curve misses the data by about ${n}× the noise, in slow waves (an echo off the ground or a wall…). The ± shown may be smaller than the real error.`,
     hint_ref: 'measure a reference at rest, then move', hint_pass: 'speed from the curve of a sound going past', hint_amb: 'its speed from the pee-poh siren',
     amb_wait: 'Waiting for a siren', amb_listen: 'Listening to the pee-poh', amb_woo: 'The "woo" is not used (the pee-poh is)',
     pee: f => `Pee ${f} Hz`, poh: f => `Poh ${f} Hz`, tone_f: f => `${f} Hz`, woo_s: 'Woo (pitch keeps sweeping)',
@@ -237,7 +239,7 @@ function after() {
   const C = E.calib; if (refD === null && C) refD = C.seg2;
   const broken = refD !== null && (!C || C.seg2 !== refD), miss = !!(s.f0 && E.followMiss);
   if (broken !== calLost || miss !== !!E._miss) { calLost = broken; E._miss = miss; calMsg(); }
-  if (mode === 'pass' && E.t >= nextCheck) { nextCheck = E.t + 0.5; const r = watch.check(E, s.c, s.mover); if (r) { if (r.isNew) passes.push(r.pass); passTable(); } }
+  if (mode === 'pass' && E.t >= nextCheck) { nextCheck = E.t + 0.5; const r = watch.check(E, s.c, s.mover); if (r) { if (r.isNew) passes.push(r.pass); passTable(); misfit($('pmsg'), r.pass); } }
 }
 function doCal(a, b) {
   const r = E.calibrate(a, b);
@@ -380,7 +382,9 @@ const lastD = () => { if (!E || !E.om) return null; const j = (E.om - 1) % E.oca
 // speed from a trace point: calibrated per partial when possible, else from a known rest frequency
 function speedOf(j, s) {
   if (E.tCc[j] > 0) { const r = E.tRc[j]; return { v: DP.vFromRatio(r, s.c, s.mover), sv: DP.dvdr(r, s.c, s.mover) * E.tSRc[j], cal: true }; }
-  const f0 = s.f0 || (cal ? cal.F : 0); if (!f0) return null;
+  // otherwise only from a number the user typed, and only while the tracker has not judged the sound to be another
+  // one (after a break it waits until the new sound matches the reference: see Tracker.sameSource)
+  const f0 = s.f0; if (!f0 || E.followMiss || E.prof && E.prof.size) return null;
   // the tracked fundamental may be a harmonic of f0 (weak fundamental); a sound that does not match f0 gives no speed
   const q = E.tF[j] * E.tR[j] / f0; let M = 1; for (const m of [1, 2, 3, 4, 1 / 2, 1 / 3, 1 / 4]) if (Math.abs(Math.log(q / m)) < Math.abs(Math.log(q / M))) M = m;
   if (Math.abs(q / M - 1) > 0.15) return null;
@@ -401,7 +405,9 @@ function setDir(k) { if (dirNow === k) return; dirNow = k; $('vd-i').innerHTML =
 
 // ---------- readout ----------
 function readRef() {
-  const s = S(), L = lastTrace(), locked = E && E.locked;
+  // a speed is only shown while it is fresh: once the sound stops, the last value would otherwise stay up (and was
+  // counted as a phantom speed in test/mc.js whenever the tracker later locked onto claps or speech)
+  const s = S(), L0 = lastTrace(), locked = E && E.locked, L = L0 && E.t - L0.t <= 0.45 && L0.seg === E.seg ? L0 : null;
   sv($('k-c'), s.c.toFixed(1) + ' m/s');
   if (!L || !locked) {
     sv($('vv'), '--'); sv($('vu'), 'm/s'); sv($('mini').firstChild, '--'); sv($('mini').lastChild, 'm/s');
@@ -460,6 +466,11 @@ function ambMsg(P) {
   const pc = (x, r) => sgn(Math.round((x / r - 1) * 1000) / 10, 1) + '%';
   say($('amsg'), 'amb_tones', P.F[0].toFixed(1), P.F[1].toFixed(1), pc(P.F[0], 960), pc(P.F[1], 770));
 }
+// When the pass-by curve misses the data by clearly more than the noise and the misses are slow (an echo off the
+// ground or a wall), the error bars do not cover what they do to the result: say so. A source whose own pitch wobbles
+// fast misses the curve too, but its error bars stay right (test/mc.js), so it is not flagged. Not used for the
+// ambulance, whose error bars already come from the scatter between notes.
+function misfit(el, P) { if (P && P.chi > 3 && P.slow) say(el, 'misfit', Math.sqrt(P.chi).toFixed(0)); else if (el._say && el._say[0] === 'misfit') say(el, null); }
 function ambTable() {
   const tb = $('at').tBodies[0], F = SW ? SW.found : [], rows = F.slice(-20).reverse(), now = SE ? SE.t : 0;
   tb.innerHTML = rows.map((p, i) => `<tr class="${i ? '' : 'new'}"><td>${p.n0}</td><td>${t('ago', Math.max(0, now - p.tc).toFixed(0))}</td><td>${(p.v * 3.6).toFixed(2)}</td><td>${fmtK(p.sv * 3.6)}</td><td>${p.d.toFixed(p.d < 10 ? 2 : 1)}</td><td>${p.acc ? sgn(p.a, 2) : '—'}</td><td>${p.F[0].toFixed(1)}</td><td>${p.F[1].toFixed(1)}</td></tr>`).join('');
@@ -634,12 +645,11 @@ function heads() {
 // pass-by buttons
 $('p-now').addEventListener('click', () => {
   if (!E || !E.tn) { say($('pmsg'), 'pass_none'); return; }
-  const s = S(), last = (E.tn - 1) % E.tcap, seg = E.tSeg[last], tEnd = E.tT[last], tr = { t: [], f: [], s: [] }, N = Math.min(E.tn, E.tcap);
-  for (let i = E.tn - N; i < E.tn; i++) { const j = i % E.tcap; if (E.tSeg[j] !== seg || E.tT[j] < tEnd - 14) continue; tr.t.push(E.tT[j]); tr.f.push(E.tF[j] * E.tR[j]); tr.s.push(E.tF[j] * E.tSR[j]); }
+  const s = S(), tr = DP.traceOf(E, 14), seg = tr.seg;
   const R = DP.findPass(tr, s.c, s.mover, { W: E.o.Wv, force: true, after: 0.3, before: 0.3 });
   if (!R || !(R.v > 0.05 && R.d > 0.02)) { say($('pmsg'), 'pass_none'); return; }
   R.seg = seg; R.n0 = (watch.found.length ? watch.found[watch.found.length - 1].n0 : 0) + 1; R.mover = s.mover; watch.found.push(R); passes.push(R);
-  passTable(); say($('pmsg'), 'pass_manual'); draw(true);
+  passTable(); say($('pmsg'), 'pass_manual'); misfit($('pmsg'), R); draw(true);
 });
 $('p-clr').addEventListener('click', () => { watch.clear(); passes = []; passTable(); say($('pmsg'), null); draw(true); });
 // ambulance buttons

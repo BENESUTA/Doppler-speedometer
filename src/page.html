@@ -287,8 +287,8 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <p data-l="ja">近づく音 f<sub>a</sub> と遠ざかる音 f<sub>r</sub> が分かれば、元の周波数を知らなくても</p>
         <p data-l="en">From the approaching and receding frequencies f<sub>a</sub> and f<sub>r</sub>, without knowing the emitted frequency,</p>
         <span class="eq">[[MD:v = c\,\frac{f_a - f_r}{f_a + f_r}]]</span>
-        <p data-l="ja">です（音源とマイクのどちらが動いても同じ）。実際には十分遠くまで聞こえないことが多いので、周波数の変化カーブ全体に、速さ v・最接近距離 d・元の周波数 f₀・通過時刻を最小二乗法で当てはめます。</p>
-        <p data-l="en">(the same whichever one moves). Since the sound is rarely heard from far enough away, the whole frequency curve is fitted by least squares instead, for the speed v, the closest distance d, the emitted frequency f₀ and the time of passing.</p>
+        <p data-l="ja">です（音源とマイクのどちらが動いても同じ）。実際には十分遠くまで聞こえないことが多いので、周波数の変化カーブ全体に、速さ v・最接近距離 d・元の周波数 f₀・通過時刻を最小二乗法で当てはめます。0.05 秒ごとの値は 0.2 秒の窓とフィルタでならされているので、モデルの側も同じようにならしてから比べます。± は当てはめの残差から、窓が重なる隣どうしの値の相関（0.3 秒先まで）も入れて求めます。地面や壁の反射でカーブがゆっくりうねるときは、± が小さすぎるかもしれないと注意を出します。</p>
+        <p data-l="en">(the same whichever one moves). Since the sound is rarely heard from far enough away, the whole frequency curve is fitted by least squares instead, for the speed v, the closest distance d, the emitted frequency f₀ and the time of passing. The values every 0.05 s are smoothed by a 0.2 s window and filters, so the model is smoothed the same way before comparing. The ± comes from the residuals of the fit, including the correlation of neighbouring values whose windows overlap (up to 0.3 s apart). When an echo off the ground or a wall makes the curve waver slowly, the page warns that the ± may be too small.</p>
       </div>
     </div>
     <div class="amb-how">
@@ -301,13 +301,13 @@ html[lang=ja] [data-l=en],html[lang=en] [data-l=ja]{display:none!important}
         <li>高さがほぼ一定のまま 0.2〜1.6 秒続く音を探し、ピーやポーの 1 音として切り出します。高さが上下し続けるウー音や、短すぎる音は使いません。</li>
         <li>1 音ごとに、倍音ごとの複素うなりの位相から 0.05 秒おきの周波数を精密に求めます。ビブラートがあれば、その揺れも正弦波として一緒に当てはめて取り除きます。</li>
         <li>前後の音より高いものをピー、低いものをポーとします。</li>
-        <li>ピーとポーは同じ車から同じドップラー効果を受けます。そこで 2 本のカーブに、共通の速さ v・最接近距離 d・通過時刻と、その車のピーとポーの元の周波数 F を同時に当てはめます。合わない音（別の音が混ざったものなど）は外して当てはめ直します。速さが変わっていればその加速度も当てはめ（はっきり良くなるときだけ）、最接近の瞬間の速さを表示します。</li>
+        <li>ピーとポーは同じ車から同じドップラー効果を受けます。そこで 2 本のカーブに、共通の速さ v・最接近距離 d・通過時刻と、その車のピーとポーの元の周波数 F を同時に当てはめます。合わない音（別の音が混ざったものなど）は外して当てはめ直します。速さが変わっていればその加速度も当てはめ（はっきり良くなるときだけ）、最接近の瞬間の速さを表示します。± は残差を 1 音ごとにまとめて求めます（同じ音の値は雑音を共有するため）。</li>
       </ol>
       <ol data-l="en">
         <li>Sounds whose pitch stays nearly constant for 0.2–1.6 s are cut out as single pee or poh notes. A "woo" that keeps sweeping, or anything too short, is left out.</li>
         <li>Each note is measured every 0.05 s from the phase of every harmonic's complex beat. A vibrato, if present, is fitted as a sine along with it and so removed.</li>
         <li>A note higher than its neighbours is a pee, a lower one a poh.</li>
-        <li>Pee and poh come from the same vehicle and share its Doppler effect. Both curves are fitted at once with one speed v, closest distance d and time of passing, plus this vehicle's own emitted pee and poh frequencies F. Notes that do not fit (another sound mixed in, say) are dropped and the fit repeated. If the speed was changing, its acceleration is fitted too (only when that fits clearly better), and the speed shown is the one at the moment of closest approach.</li>
+        <li>Pee and poh come from the same vehicle and share its Doppler effect. Both curves are fitted at once with one speed v, closest distance d and time of passing, plus this vehicle's own emitted pee and poh frequencies F. Notes that do not fit (another sound mixed in, say) are dropped and the fit repeated. If the speed was changing, its acceleration is fitted too (only when that fits clearly better), and the speed shown is the one at the moment of closest approach. The ± comes from the residuals taken note by note (the values of one note share their noise).</li>
       </ol>
       <span class="eq">[[MD:f(t) = \frac{F}{1 - (v/c)\cos\theta}]]</span>
       <p data-l="ja">θ は、音がサイレンを出た瞬間の、救急車の進む向きと聞く人の方向とのなす角です（近づくとき cos θ > 0）。F はピーかポーの元の周波数です。通過の表には、車ごとに求めたピーとポーの元の周波数も出すので、サイレンの個体差そのものも見えます。</p>
